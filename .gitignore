@@ -3,6 +3,9 @@ target/
 *.class
 *.jar
 *.war
+node_modules/
+dist/
+
 
 # Maven
 .mvn/wrapper/maven-wrapper.jar
