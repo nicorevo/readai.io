@@ -280,12 +280,29 @@ button {
   padding: 22px;
   overflow-x: auto;
   border-radius: 24px;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .reader-article code {
   background: var(--code-bg);
   padding: 0.24em 0.52em;
   border-radius: 10px;
+  word-break: break-word;
+}
+
+.reader-article table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.reader-article th,
+.reader-article td {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  padding: 0.75rem 0.9rem;
 }
 
 .reader-article blockquote {
@@ -412,6 +429,24 @@ button {
 
   .reader-article {
     padding: 32px 24px;
+    max-width: 100%;
+    border-radius: 28px;
+  }
+
+  .reader-article h1 {
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+  }
+
+  .reader-article h2 {
+    font-size: clamp(1.4rem, 4vw, 2rem);
+  }
+
+  .reader-article p,
+  .reader-article ul,
+  .reader-article ol,
+  .reader-article blockquote,
+  .reader-article table {
+    margin: 1rem 0;
   }
 }
 
