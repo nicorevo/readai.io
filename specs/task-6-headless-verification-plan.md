@@ -81,6 +81,26 @@ The Vite 4 worker output is configured as a root-level hashed `sw-*.js` entry so
 - Run `/review` before proposing merge.
 - Do not commit; generated code remains marked `human-reviewed: no` until human review.
 
+## Task 5: Control the first navigation
+
+**Acceptance criteria:**
+
+- Activation awaits outdated-cache deletion and `clients.claim()`.
+- The initial page receives a service-worker controller without reload.
+- Existing WebLLM routing, build, unit tests, and browser smoke test remain green.
+
+**TDD verification:**
+
+- RED: `npm test -- --run tests/unit/serviceWorkerCache.test.ts` fails before the activation helper claims clients.
+- GREEN: the focused test passes after the minimal activation change.
+- E2E: `npx playwright test tests/e2e/task6-service-worker.spec.ts --project=chromium` asserts a non-null controller on the first navigation.
+
+**Dependencies:** Tasks 1–4 and the successful GPU model-load probe.
+
+**Files:** `src/lib/pwaCache.ts`, `src/sw.ts`, `tests/unit/serviceWorkerCache.test.ts`, `tests/e2e/task6-service-worker.spec.ts`.
+
+**Source:** https://developer.mozilla.org/en-US/docs/Web/API/Clients/claim
+
 ## Risks and Mitigations
 
 - Browser binary missing: install only Chromium with `npx playwright install chromium` after dependency setup.

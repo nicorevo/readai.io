@@ -7,6 +7,8 @@ Add an automated Chromium smoke test for the Task 6 WebLLM service-worker integr
 
 The headless test exposed a production install failure: the worker precache includes development-only `/src/*` URLs that return 404 from `vite preview`. This slice also corrects that root cause.
 
+The model-load probe exposed a first-navigation failure: the worker activates but does not control the page until reload. This slice must claim in-scope clients during activation so WebLLM can initialize on the first visit.
+
 ## Tech Stack
 
 - TypeScript and Vite 4, matching the existing application.
@@ -45,8 +47,10 @@ Use explicit names, no fixed sleeps, and browser-native readiness events or stat
 
 - Keep current unit tests as the fast majority of the test pyramid.
 - Add a unit regression test proving that every static precache URL is a production-public URL and no `/src/*` entry remains.
+- Add a unit regression test proving activation awaits both cache cleanup and `clients.claim()`.
 - Add one Chromium smoke test against a Vite production build/preview.
 - Keep service workers enabled and wait for activation deterministically.
+- Assert that the first page becomes controlled without reload.
 - Assert that the registered worker URL is the generated Vite worker asset at the application root, giving it `/` scope.
 - Send the versioned Task 6 capability request and assert a valid capability response.
 - Record whether WebGPU is available, but do not fail solely because a headless host has no GPU.
@@ -77,9 +81,11 @@ Use explicit names, no fixed sleeps, and browser-native readiness events or stat
 8. Actual model initialization remains explicitly marked as requiring a separate GPU-enabled Chrome verification.
 9. The worker precache contains no development-only `/src/*` URL, so `cache.addAll()` succeeds against the production preview.
 10. `navigator.serviceWorker.ready` resolves for the root page, satisfying the controller requirement of `CreateServiceWorkerMLCEngine`.
+11. `navigator.serviceWorker.controller` is non-null on the initial navigation after activation; the test must not reload the page.
 
 ## Open Questions
 
 - Whether to add the smoke test to CI is intentionally deferred until the local headless test is stable.
 - GPU-enabled CI and Vulkan launch flags are out of scope for this slice.
 - Automated discovery and precaching of hashed Vite assets is out of scope; the existing fetch handler serves cache misses from the network without persisting them.
+- `skipWaiting()` is out of scope because replacing a worker that already controls open pages requires a separate update policy; immediate control here uses `clients.claim()` only after normal activation.

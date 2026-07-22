@@ -2,7 +2,8 @@
 import { ServiceWorkerMLCEngineHandler } from "@mlc-ai/web-llm";
 import {
   PRODUCTION_ASSETS_TO_CACHE,
-  deleteOutdatedPwaCaches,
+  type ClaimableClients,
+  activatePwa,
 } from "./lib/pwaCache";
 import {
   type CapabilityMessageEvent,
@@ -21,7 +22,8 @@ self.addEventListener("install", (event: any) => {
 });
 
 self.addEventListener("activate", (event: any) => {
-  event.waitUntil(deleteOutdatedPwaCaches(caches, CACHE_NAME));
+  const clients = (self as unknown as { clients: ClaimableClients }).clients;
+  event.waitUntil(activatePwa(caches, clients, CACHE_NAME));
 });
 
 self.addEventListener("fetch", (event: any) => {

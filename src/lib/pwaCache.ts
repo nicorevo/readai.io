@@ -6,6 +6,10 @@ export const PRODUCTION_ASSETS_TO_CACHE = [
   "/manifest.webmanifest",
 ] as const;
 
+export type ClaimableClients = {
+  claim(): Promise<void>;
+};
+
 export async function deleteOutdatedPwaCaches(
   storage: CacheStorage,
   activeCacheName: string,
@@ -16,4 +20,15 @@ export async function deleteOutdatedPwaCaches(
   );
 
   await Promise.all(outdatedNames.map((name) => storage.delete(name)));
+}
+
+export async function activatePwa(
+  storage: CacheStorage,
+  clients: ClaimableClients,
+  activeCacheName: string,
+): Promise<void> {
+  await Promise.all([
+    deleteOutdatedPwaCaches(storage, activeCacheName),
+    clients.claim(),
+  ]);
 }

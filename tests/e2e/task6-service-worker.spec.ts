@@ -24,6 +24,11 @@ test("activates the generated worker and reports WebGPU capability", async ({
       }),
     )
     .toBe("activated");
+  await expect
+    .poll(() =>
+      page.evaluate(() => navigator.serviceWorker.controller?.scriptURL ?? ""),
+    )
+    .toMatch(/\/sw-[a-f0-9]+\.js$/);
 
   const registration = await page.evaluate(async () => {
     const readyRegistration = await navigator.serviceWorker.getRegistration();
