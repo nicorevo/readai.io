@@ -1,10 +1,7 @@
+// ai-generated: Codex | human-reviewed: yes | date: 2026-07-22
 import "./styles/app.css";
 import { mountApp } from "./app";
+import { registerAppServiceWorker } from "./lib/serviceWorkerRegistration";
 
 mountApp(document.getElementById("app")!);
-
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.getRegistrations().then((registrations) => {
-    registrations.forEach((registration) => registration.unregister());
-  });
-}
+void registerAppServiceWorker();

@@ -1,3 +1,4 @@
+// ai-generated: Codex | human-reviewed: yes | date: 2026-07-22
 import { defineConfig } from "vite";
 import { resolve } from "path";
 
@@ -15,6 +16,13 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": resolve(__dirname, "src"),
+    },
+  },
+  worker: {
+    rollupOptions: {
+      output: {
+        entryFileNames: "[name]-[hash].js",
+      },
     },
   },
 });
