@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "NODE_OPTIONS=--no-experimental-webstorage vitest --exclude tests/e2e/**"
+    "test": "NODE_OPTIONS=--no-experimental-webstorage vitest --exclude 'tests/e2e/**'",
+    "test:e2e": "npm run build && playwright test tests/e2e/task6-service-worker.spec.ts --project=chromium",
+    "verify:webllm": "node scripts/verify-webllm.mjs"
   },
   "dependencies": {
     "@mlc-ai/web-llm": "0.2.84",

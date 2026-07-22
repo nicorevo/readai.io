@@ -26,22 +26,54 @@ describe("document filler worker protocol", () => {
     expect(isWorkerResponse({ version: 0, type: "capability", webGpu: true })).toBe(false);
   });
 
-  it("stops capability messages before the WebLLM listener and responds once", () => {
+  it("stops capability messages and keeps the async response alive", async () => {
     const postMessage = vi.fn();
     const stopImmediatePropagation = vi.fn();
+    const pendingWork: Promise<unknown>[] = [];
+    const waitUntil = vi.fn((work: Promise<unknown>) => pendingWork.push(work));
+    const detectCapability = vi.fn().mockResolvedValue(false);
 
     const handled = handleCapabilityRequest(
       {
         data: { version: PROTOCOL_VERSION, type: "capability" },
         source: { postMessage },
         stopImmediatePropagation,
+        waitUntil,
       },
-      false,
+      detectCapability,
     );
 
     expect(handled).toBe(true);
     expect(stopImmediatePropagation).toHaveBeenCalledOnce();
+    expect(waitUntil).toHaveBeenCalledOnce();
+    expect(postMessage).not.toHaveBeenCalled();
+
+    await pendingWork[0];
+
+    expect(detectCapability).toHaveBeenCalledOnce();
     expect(postMessage).toHaveBeenCalledOnce();
+    expect(postMessage).toHaveBeenCalledWith({
+      version: PROTOCOL_VERSION,
+      type: "capability",
+      webGpu: false,
+    });
+  });
+
+  it("reports WebGPU unavailable when capability detection rejects", async () => {
+    const postMessage = vi.fn();
+    const pendingWork: Promise<unknown>[] = [];
+    const event = {
+      data: { version: PROTOCOL_VERSION, type: "capability" },
+      source: { postMessage },
+      stopImmediatePropagation: vi.fn(),
+      waitUntil: (work: Promise<unknown>) => pendingWork.push(work),
+    };
+
+    expect(
+      handleCapabilityRequest(event, () => Promise.reject(new Error("GPU"))),
+    ).toBe(true);
+    await Promise.all(pendingWork);
+
     expect(postMessage).toHaveBeenCalledWith({
       version: PROTOCOL_VERSION,
       type: "capability",
@@ -52,25 +84,53 @@ describe("document filler worker protocol", () => {
   it("leaves WebLLM messages untouched for its implicit listener", () => {
     const postMessage = vi.fn();
     const stopImmediatePropagation = vi.fn();
+    const waitUntil = vi.fn();
+    const detectCapability = vi.fn();
 
     const handled = handleCapabilityRequest(
       {
         data: { kind: "reload", uuid: "request-1" },
         source: { postMessage },
         stopImmediatePropagation,
+        waitUntil,
       },
-      true,
+      detectCapability,
     );
 
     expect(handled).toBe(false);
     expect(stopImmediatePropagation).not.toHaveBeenCalled();
+    expect(waitUntil).not.toHaveBeenCalled();
+    expect(detectCapability).not.toHaveBeenCalled();
     expect(postMessage).not.toHaveBeenCalled();
   });
 });
 
 describe("detectWebGpu", () => {
-  it("reports support without using network or storage", () => {
-    expect(detectWebGpu({ gpu: {} })).toEqual({ supported: true });
-    expect(detectWebGpu({})).toEqual({ supported: false });
+  it("reports unsupported when the API is absent", async () => {
+    await expect(detectWebGpu({})).resolves.toEqual({ supported: false });
+  });
+
+  it("reports unsupported when no adapter is available", async () => {
+    const requestAdapter = vi.fn().mockResolvedValue(null);
+
+    await expect(detectWebGpu({ gpu: { requestAdapter } })).resolves.toEqual({
+      supported: false,
+    });
+  });
+
+  it("reports support when an adapter is available", async () => {
+    const requestAdapter = vi.fn().mockResolvedValue({});
+
+    await expect(detectWebGpu({ gpu: { requestAdapter } })).resolves.toEqual({
+      supported: true,
+    });
+  });
+
+  it("reports unsupported when adapter detection fails", async () => {
+    const requestAdapter = vi.fn().mockRejectedValue(new Error("device lost"));
+
+    await expect(detectWebGpu({ gpu: { requestAdapter } })).resolves.toEqual({
+      supported: false,
+    });
   });
 });

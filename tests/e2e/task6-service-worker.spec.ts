@@ -6,7 +6,13 @@ test("activates the generated worker and reports WebGPU capability", async ({
   page,
 }) => {
   const runtimeErrors: string[] = [];
+  const workerErrors: unknown[] = [];
   page.on("pageerror", (error) => runtimeErrors.push(error.message));
+  const devTools = await context.newCDPSession(page);
+  await devTools.send("ServiceWorker.enable");
+  devTools.on("ServiceWorker.workerErrorReported", (error) =>
+    workerErrors.push(error),
+  );
 
   const serviceWorkerStarted = context.waitForEvent("serviceworker");
   await page.goto("/");
@@ -29,6 +35,15 @@ test("activates the generated worker and reports WebGPU capability", async ({
       page.evaluate(() => navigator.serviceWorker.controller?.scriptURL ?? ""),
     )
     .toMatch(/\/sw-[a-f0-9]+\.js$/);
+
+  const registrations = await page.evaluate(async () =>
+    (await navigator.serviceWorker.getRegistrations()).map((item) => ({
+      activeScriptUrl: item.active?.scriptURL ?? "",
+      scope: item.scope,
+    })),
+  );
+  expect(registrations).toHaveLength(1);
+  expect(new URL(registrations[0].scope).pathname).toBe("/");
 
   const registration = await page.evaluate(async () => {
     const readyRegistration = await navigator.serviceWorker.getRegistration();
@@ -69,7 +84,8 @@ test("activates the generated worker and reports WebGPU capability", async ({
   expect(capability).toEqual({
     version: 1,
     type: "capability",
-    webGpu: expect.any(Boolean),
+    webGpu: false,
   });
   expect(runtimeErrors).toEqual([]);
+  expect(workerErrors).toEqual([]);
 });

@@ -39,8 +39,8 @@ self.addEventListener("fetch", (event: any) => {
 
 self.addEventListener("message", (event: MessageEvent<unknown>) => {
   handleCapabilityRequest(
-    event as CapabilityMessageEvent,
-    detectWebGpu(self.navigator).supported,
+    event as unknown as CapabilityMessageEvent,
+    async () => (await detectWebGpu(self.navigator)).supported,
   );
 });
 

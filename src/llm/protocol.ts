@@ -16,6 +16,7 @@ export type CapabilityMessageEvent = {
   data: unknown;
   source: { postMessage(message: unknown): void } | null;
   stopImmediatePropagation(): void;
+  waitUntil(work: Promise<unknown>): void;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -41,17 +42,22 @@ export function isWorkerResponse(value: unknown): value is WorkerResponse {
 
 export function handleCapabilityRequest(
   event: CapabilityMessageEvent,
-  webGpu: boolean,
+  detectCapability: () => Promise<boolean>,
 ): boolean {
   if (!isWorkerRequest(event.data)) {
     return false;
   }
 
   event.stopImmediatePropagation();
-  event.source?.postMessage({
-    version: PROTOCOL_VERSION,
-    type: "capability",
-    webGpu,
-  });
+  const response = detectCapability()
+    .catch(() => false)
+    .then((webGpu) => {
+      event.source?.postMessage({
+        version: PROTOCOL_VERSION,
+        type: "capability",
+        webGpu,
+      });
+    });
+  event.waitUntil(response);
   return true;
 }

@@ -1,16 +1,21 @@
 // ai-generated: Codex | human-reviewed: yes | date: 2026-07-22
 import { describe, expect, it, vi } from "vitest";
-import { WebLlmService } from "../../src/llm/webLlmService";
-
-const MODEL_ID = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
+import {
+  DEFAULT_MODEL_ID,
+  WebLlmService,
+} from "../../src/llm/webLlmService";
 
 describe("WebLlmService", () => {
+  it("exposes the model used by the application and runtime verifier", () => {
+    expect(DEFAULT_MODEL_ID).toBe("Llama-3.2-1B-Instruct-q4f16_1-MLC");
+  });
+
   it("loads once after explicit consent and forwards progress", async () => {
     let resolveEngine!: (engine: object) => void;
     const createEngine = vi.fn(
       () => new Promise<object>((resolve) => (resolveEngine = resolve)),
     );
-    const service = new WebLlmService(MODEL_ID, createEngine);
+    const service = new WebLlmService(DEFAULT_MODEL_ID, createEngine);
     const onProgress = vi.fn();
 
     expect(createEngine).not.toHaveBeenCalled();
@@ -31,7 +36,7 @@ describe("WebLlmService", () => {
     const createEngine = vi.fn();
     const controller = new AbortController();
     controller.abort();
-    const service = new WebLlmService(MODEL_ID, createEngine);
+    const service = new WebLlmService(DEFAULT_MODEL_ID, createEngine);
 
     await expect(service.load(vi.fn(), controller.signal)).resolves.toEqual({
       ok: false,
@@ -45,7 +50,7 @@ describe("WebLlmService", () => {
       .fn()
       .mockRejectedValueOnce(new Error("device lost"))
       .mockResolvedValueOnce({});
-    const service = new WebLlmService(MODEL_ID, createEngine);
+    const service = new WebLlmService(DEFAULT_MODEL_ID, createEngine);
 
     await expect(service.load(vi.fn())).resolves.toEqual({
       ok: false,

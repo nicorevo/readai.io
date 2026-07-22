@@ -1,3 +1,4 @@
+<!-- ai-generated: Codex | human-reviewed: yes | date: 2026-07-22 -->
 # AI Markdown Viewer
 
 AI Markdown Viewer è una web app stateless che trasforma file e testo Markdown generato dalle AI in una pagina di lettura pulita, installabile come PWA.
@@ -9,6 +10,7 @@ AI Markdown Viewer è una web app stateless che trasforma file e testo Markdown 
 - Caricamento tramite file chooser, drag & drop e clipboard paste.
 - Rendering di titoli, liste, tabelle, blocchi di codice e formule LaTeX di base.
 - PWA installabile con service worker e manifest per offline caching.
+- Integrazione WebLLM tramite service worker con verifica WebGPU reale.
 - Condivisione nativa via Web Share API quando supportata.
 
 ## Usage
@@ -23,8 +25,8 @@ AI Markdown Viewer è una web app stateless che trasforma file e testo Markdown 
 ## Stato del progetto
 
 - Build: `npm run build` esegue correttamente.
-- Test: `npx vitest run` restituisce `10 test passati`.
-- Sicurezza: `npm audit --production --audit-level=moderate` non riporta vulnerabilità.
+- Test: suite unit, smoke test Chromium deterministico e verificatore GPU opt-in.
+- Modello verificato: `Llama-3.2-1B-Instruct-q4f16_1-MLC` su WebGPU Intel.
 
 ## Installazione
 
@@ -42,8 +44,19 @@ npm run build
 ## Test
 
 ```bash
-npx vitest run
+npm test -- --run
+npm run test:e2e
 ```
+
+La suite E2E costruisce e serve autonomamente l’output di produzione, disabilita la GPU e verifica una sola registrazione del service worker, risposta `webGpu: false` e assenza di errori runtime.
+
+Per verificare separatamente WebGPU e il caricamento reale del modello:
+
+```bash
+npm run verify:webllm
+```
+
+Questo comando richiede un host Vulkan/WebGPU e accesso alla rete al primo avvio. Conserva la cache del browser in `.cache/webllm-profile`; non è parte della suite standard né della CI.
 
 ## Struttura del progetto
 
@@ -51,8 +64,11 @@ npx vitest run
 - `src/ui/` → componenti dell'interfaccia reader-style
 - `src/lib/` → parsing Markdown, normalizzazione e gestione preferenze
 - `src/styles/` → stili globali, tema e stampa
-- `public/` → asset PWA e service worker
+- `public/` → asset PWA
+- `src/sw.ts` → sorgente del service worker generato da Vite
 - `tests/unit/` → unit test
+- `tests/e2e/` → smoke test e probe browser
+- `scripts/verify-webllm.mjs` → verifica GPU/modello opt-in
 
 ## Note
 

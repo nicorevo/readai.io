@@ -1,108 +1,55 @@
 <!-- ai-generated: Codex | human-reviewed: yes | date: 2026-07-22 -->
-# Implementation Plan: Task 6 headless verification
+# Implementation Plan: Task 6 verification closure
 
-## Overview
+## Architecture decisions
 
-Add one deterministic Playwright smoke test that exercises the existing production service-worker integration without downloading a WebLLM model.
+- Keep the normal browser test deterministic and independent of GPU/model hosting.
+- Treat WebGPU as usable only after a successful `requestAdapter()` call.
+- Route custom capability messages before constructing WebLLM's implicit listener and stop them synchronously.
+- Keep the real model check as a versioned, opt-in command with a persistent browser cache.
+- Defer CI integration; local verification is the approved scope.
 
-## Architecture Decisions
+## Completed slices
 
-- Run against `vite preview`, so the test verifies the hashed production worker rather than Vite development behavior.
-- Use Playwright Chromium with service workers allowed and readiness/state events instead of fixed delays.
-- Treat WebGPU availability as diagnostic data; validate the protocol shape on both GPU and non-GPU hosts.
+### 1. Production worker foundation
 
-## Task 1: RED — Encode the browser contract
+- Root-scoped hashed worker output, production-safe precache and first-navigation control.
+- Recorded commits: `875fc1b`, `050e568`.
 
-**Acceptance criteria:**
+### 2. P1 exclusive message routing
 
-- A Playwright test loads the production app and captures page/worker errors.
-- It waits for one activated `sw-*.js` registration and validates the versioned capability response.
-- The new test initially cannot run because the Playwright runner/configuration is absent, proving the missing verification layer.
+- Capability messages are consumed by the custom router only.
+- WebLLM operations reach the library's constructor-registered listener only.
+- Human review of the original P1 fix was approved before its commit.
 
-**Verification:** `npx playwright test tests/e2e/task6-service-worker.spec.ts --project=chromium`
+### 3. Async WebGPU capability — TDD
 
-**Dependencies:** Approved Task 6 headless spec.
+- RED tests covered absent API, null adapter, available adapter and rejected detection.
+- GREEN implementation uses `requestAdapter()` and maps unusable/error states to false.
+- Router calls `stopImmediatePropagation()` immediately and retains async work with `waitUntil()`.
+- A detector rejection regression test guarantees a valid false response.
 
-**Files:** `tests/e2e/task6-service-worker.spec.ts`
+### 4. Deterministic E2E hardening
 
-## Task 2: RED — Guard production precache URLs
+- `npm run test:e2e` owns build, preview and Playwright execution.
+- Chromium GPU paths are disabled for a deterministic false capability.
+- CDP worker errors, page errors, exact registration count, scope, activation and first-navigation control are asserted.
 
-**Acceptance criteria:**
+### 5. Real model verifier
 
-- A unit regression test rejects development-only `/src/*` entries in the static precache.
-- The test fails against the current worker asset list.
+- `DEFAULT_MODEL_ID` is shared by service tests and the temporary runtime probe.
+- `npm run verify:webllm` builds the app/probe and uses a persistent Chromium/Vulkan profile.
+- The probe checks a real adapter, initializes the model, logs progress, enforces a ten-minute timeout and removes its temporary bundle.
+- Evidence: 664 MB loaded, shaders 4/4, WebGPU Intel, successful model initialization.
 
-**Verification:** `npm test -- --run tests/unit/serviceWorkerCache.test.ts`
+### 6. Documentation reconciliation
 
-**Dependencies:** Task 1, which exposed the production install failure.
+- Spec, plan and README distinguish unit, deterministic E2E and opt-in GPU verification.
+- CI and GPU CI remain explicitly deferred.
 
-**Files:** `tests/unit/serviceWorkerCache.test.ts`, `src/sw.ts` only if exporting the asset list is required for testing.
+## Final quality gate
 
-## Task 3: GREEN — Correct the production precache
-
-**Acceptance criteria:**
-
-- Static precache URLs all resolve from the production output.
-- No development-only `/src/*` URL remains and no hashed bundle filename is hard-coded.
-- Existing runtime caching behavior remains unchanged.
-
-**Verification:**
-
-- `npm test -- --run tests/unit/serviceWorkerCache.test.ts`
-- `npm run build`
-
-**Dependencies:** Task 2.
-
-**Files:** `src/sw.ts`, `src/lib/pwaCache.ts`, `vite.config.ts`
-
-The Vite 4 worker output is configured as a root-level hashed `sw-*.js` entry so its default scope is `/`. This follows the documented Vite 4 `worker.rollupOptions` extension point and avoids server-specific scope headers.
-
-## Task 4: GREEN — Add the minimum runner configuration
-
-**Acceptance criteria:**
-
-- Playwright Test is pinned as a development dependency.
-- Chromium runs against a production build/preview with service workers enabled.
-- The smoke test passes without requiring WebGPU or an external model download.
-
-**Verification:**
-
-- `npx playwright test tests/e2e/task6-service-worker.spec.ts --project=chromium`
-- `npm test -- --run`
-- `npm run build`
-
-**Dependencies:** Task 3.
-
-**Files:** `package.json`, `package-lock.json`, `playwright.config.ts`
-
-## Checkpoint: Review readiness
-
-- All success criteria in the approved spec are evidenced except the separately scoped GPU model-load check.
-- Run `/review` before proposing merge.
-- Do not commit; generated code remains marked `human-reviewed: no` until human review.
-
-## Task 5: Control the first navigation
-
-**Acceptance criteria:**
-
-- Activation awaits outdated-cache deletion and `clients.claim()`.
-- The initial page receives a service-worker controller without reload.
-- Existing WebLLM routing, build, unit tests, and browser smoke test remain green.
-
-**TDD verification:**
-
-- RED: `npm test -- --run tests/unit/serviceWorkerCache.test.ts` fails before the activation helper claims clients.
-- GREEN: the focused test passes after the minimal activation change.
-- E2E: `npx playwright test tests/e2e/task6-service-worker.spec.ts --project=chromium` asserts a non-null controller on the first navigation.
-
-**Dependencies:** Tasks 1–4 and the successful GPU model-load probe.
-
-**Files:** `src/lib/pwaCache.ts`, `src/sw.ts`, `tests/unit/serviceWorkerCache.test.ts`, `tests/e2e/task6-service-worker.spec.ts`.
-
-**Source:** https://developer.mozilla.org/en-US/docs/Web/API/Clients/claim
-
-## Risks and Mitigations
-
-- Browser binary missing: install only Chromium with `npx playwright install chromium` after dependency setup.
-- Stale service-worker state: use a fresh Playwright context per test.
-- Headless GPU variance: assert a boolean capability, not a specific true/false value.
+- Run the complete unit suite, deterministic E2E, production build, cached GPU verifier and `git diff --check`.
+- Run the mandatory multi-axis `/review`.
+- Keep all new or modified generated code marked `human-reviewed: no`.
+- Do not commit until the user approves the new review; then change traceability markers to `yes` and create one atomic, compilable commit tagged `ai-generated`.
