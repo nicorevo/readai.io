@@ -60,8 +60,17 @@ The default suite must not download a model or require WebGPU. The GPU verifier 
 - GPU verifier: 664 MB loaded, GPU shader modules 4/4, `Finish loading on WebGPU - intel`.
 - Verified model: `Llama-3.2-1B-Instruct-q4f16_1-MLC`.
 
+## Acceptance — 2026-07-23
+
+- Human review classifies the Task 6 spike objective as achieved.
+- The normal Chrome profile reproduced a Cache API `QuotaExceededError`; setting a high custom quota in DevTools allowed local testing to continue.
+- The custom quota is test configuration only and is not a production mitigation or user requirement.
+- The isolated verifier completed both model initialization and a minimal real completion on WebGPU Intel.
+- Cache backend resilience and a possible move to IndexedDB are deferred to a later slice; they do not block acceptance of this technical spike.
+
 ## Deferred work
 
 - Adding the deterministic E2E test to CI remains a separate decision.
 - GPU-enabled CI remains out of scope.
 - Model inference quality and generation output are not asserted here; this verifier covers initialization.
+- Evaluate Cache API versus IndexedDB with representative browser profiles and recovery behavior before choosing a production cache policy.

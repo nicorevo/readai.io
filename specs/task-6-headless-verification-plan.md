@@ -1,4 +1,4 @@
-<!-- ai-generated: Codex | human-reviewed: yes | date: 2026-07-22 -->
+<!-- ai-generated: Codex | human-reviewed: yes | date: 2026-07-23 -->
 # Implementation Plan: Task 6 verification closure
 
 ## Architecture decisions
@@ -51,5 +51,6 @@
 
 - Run the complete unit suite, deterministic E2E, production build, cached GPU verifier and `git diff --check`.
 - Run the mandatory multi-axis `/review`.
-- Keep all new or modified generated code marked `human-reviewed: no`.
-- Do not commit until the user approves the new review; then change traceability markers to `yes` and create one atomic, compilable commit tagged `ai-generated`.
+- Task 6 è stato committato dopo review umana nel commit `05f083a`.
+- Il prossimo ciclo funzionale è tracciato in `specs/webllm-summary.md` e richiede una nuova review prima del commit.
+- Il 2026-07-23 lo spike è stato accettato come obiettivo raggiunto; il limite Cache API osservato resta lavoro differito e non riapre Task 6.
