@@ -1,4 +1,4 @@
-<!-- ai-generated: Codex | human-reviewed: yes | date: 2026-07-22 -->
+<!-- ai-generated: Codex | human-reviewed: yes | date: 2026-07-23 -->
 # AI Markdown Viewer
 
 AI Markdown Viewer è una web app stateless che trasforma file e testo Markdown generato dalle AI in una pagina di lettura pulita, installabile come PWA.
@@ -11,6 +11,7 @@ AI Markdown Viewer è una web app stateless che trasforma file e testo Markdown 
 - Rendering di titoli, liste, tabelle, blocchi di codice e formule LaTeX di base.
 - PWA installabile con service worker e manifest per offline caching.
 - Integrazione WebLLM tramite service worker con verifica WebGPU reale.
+- Riassunto in italiano del documento tramite azione esplicita nel menu.
 - Condivisione nativa via Web Share API quando supportata.
 
 ## Usage
@@ -50,6 +51,8 @@ npm run test:e2e
 
 La suite E2E costruisce e serve autonomamente l’output di produzione, disabilita la GPU e verifica una sola registrazione del service worker, risposta `webGpu: false` e assenza di errori runtime.
 
+Dal menu azioni è possibile avviare esplicitamente il riassunto del documento. Il caricamento WebLLM è lazy, mostra il progresso e non modifica il testo originale.
+
 Per verificare separatamente WebGPU e il caricamento reale del modello:
 
 ```bash
@@ -69,6 +72,7 @@ Questo comando richiede un host Vulkan/WebGPU e accesso alla rete al primo avvio
 - `tests/unit/` → unit test
 - `tests/e2e/` → smoke test e probe browser
 - `scripts/verify-webllm.mjs` → verifica GPU/modello opt-in
+- `specs/webllm-summary.md` → contratto della funzione di riassunto
 
 ## Note
 

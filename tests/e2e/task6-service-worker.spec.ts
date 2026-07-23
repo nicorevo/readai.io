@@ -1,4 +1,4 @@
-// ai-generated: Codex | human-reviewed: yes | date: 2026-07-22
+// ai-generated: Codex | human-reviewed: yes | date: 2026-07-23
 import { expect, test } from "@playwright/test";
 
 test("activates the generated worker and reports WebGPU capability", async ({
@@ -88,4 +88,37 @@ test("activates the generated worker and reports WebGPU capability", async ({
   });
   expect(runtimeErrors).toEqual([]);
   expect(workerErrors).toEqual([]);
+});
+
+test("summarizes the current document without changing the reader", async ({
+  page,
+}) => {
+  await page.route("**/assets/webLlmClient-*.js", async (route) => {
+    await route.fulfill({
+      contentType: "application/javascript",
+      body: `export async function detectWebGpu() { return { supported: true }; }`,
+    });
+  });
+  await page.route("**/assets/webLlmService-*.js", async (route) => {
+    await route.fulfill({
+      contentType: "application/javascript",
+      body: `
+        export const DEFAULT_MODEL_ID = "mock-model";
+        export class WebLlmService {
+          async summarize(markdown, onProgress) {
+            onProgress({ progress: 1, text: "Mock pronto" });
+            return { ok: true, summary: "Riassunto mock in italiano." };
+          }
+        }
+      `,
+    });
+  });
+
+  await page.goto("/");
+  await page.getByTitle("Apri menu azioni").click();
+  await page.getByTitle("Riassumi documento").click();
+  await expect(page.locator(".summary-result")).toHaveText(
+    "Riassunto mock in italiano.",
+  );
+  await expect(page.locator(".reader-article")).toContainText("Welcome to READAI.IO");
 });

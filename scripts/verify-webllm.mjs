@@ -1,4 +1,4 @@
-// ai-generated: Codex | human-reviewed: yes | date: 2026-07-22
+// ai-generated: Codex | human-reviewed: yes | date: 2026-07-23
 import { unlink } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,7 +8,7 @@ import { build, preview } from "vite";
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const probeOutput = resolve(projectRoot, "dist/model-load-probe.js");
 const profilePath = resolve(projectRoot, ".cache/webllm-profile");
-const baseUrl = "http://127.0.0.1:4173";
+const baseUrl = "http://127.0.0.1:4174";
 const modelLoadTimeoutMs = 10 * 60 * 1_000;
 
 let context;
@@ -32,7 +32,7 @@ try {
 
   server = await preview({
     root: projectRoot,
-    preview: { host: "127.0.0.1", port: 4173, strictPort: true },
+    preview: { host: "127.0.0.1", port: 4174, strictPort: true },
   });
   context = await chromium.launchPersistentContext(profilePath, {
     headless: true,
@@ -87,15 +87,14 @@ try {
         );
       }
       const probe = await import("/model-load-probe.js");
-      return probe.verifyModelLoad();
+      return probe.verifySummaryGeneration();
     }),
     timeout,
   ]).finally(() => clearTimeout(timeoutId));
 
-  if (!verification.result.ok) {
-    throw new Error(`Model initialization failed: ${verification.result.reason}`);
-  }
-  console.log(`Verified WebLLM model: ${verification.modelId}`);
+  console.log(
+    `Verified WebLLM completion with ${verification.modelId}: ${verification.summary}`,
+  );
 } finally {
   await context?.close();
   await new Promise((resolveClose, rejectClose) => {
