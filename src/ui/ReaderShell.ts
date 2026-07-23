@@ -1,5 +1,13 @@
+// ai-generated: Codex | human-reviewed: yes | date: 2026-07-23
 import { renderMarkdown } from "../lib/markdown";
 import { loadPrefs, savePrefs, ViewerPrefs } from "../lib/storage";
+import type {
+  ModelLoadProgress,
+  SummaryResult,
+  WebLlmService,
+} from "../llm/webLlmService";
+
+type SummaryService = Pick<WebLlmService, "summarize">;
 
 const SAMPLE_MARKDOWN = `# Welcome to READAI.IO
 
@@ -49,8 +57,9 @@ console.log(greet("READAI.IO"));
 Enjoy the experience.
 `;
 
-export function createReaderShell(): HTMLElement {
+export function createReaderShell(options: { llmService?: SummaryService } = {}): HTMLElement {
   const prefs = loadPrefs();
+  let llmService = options.llmService;
   applyTheme(prefs.theme);
   applyFontSize(prefs.fontSize);
 
@@ -64,6 +73,8 @@ export function createReaderShell(): HTMLElement {
   topbar.append(title);
 
   let currentFileName = "";
+  let currentMarkdown = SAMPLE_MARKDOWN;
+  let summaryController: AbortController | undefined;
 
   function updateTitle() {
     title.textContent = currentFileName ? `READAI.IO – ${currentFileName}` : "READAI.IO";
@@ -87,6 +98,10 @@ export function createReaderShell(): HTMLElement {
   article.className = "reader-article";
   content.append(article);
 
+  const summaryPanel = document.createElement("aside");
+  summaryPanel.className = "summary-panel";
+  summaryPanel.hidden = true;
+
   main.append(indexPanel, content);
 
   const fabContainer = document.createElement("div");
@@ -101,8 +116,9 @@ export function createReaderShell(): HTMLElement {
   const increaseButton = createIconButton(plusIcon(), "Aumenta dimensione del carattere");
   const decreaseButton = createIconButton(minusIcon(), "Riduci dimensione del carattere");
   const themeButton = createIconButton(themeIcon(prefs.theme), "Cambia tema");
+  const summarizeButton = createIconButton("✦", "Riassumi documento");
 
-  fabActions.append(openButton, pasteButton, indexButton, increaseButton, decreaseButton, themeButton);
+  fabActions.append(openButton, pasteButton, summarizeButton, indexButton, increaseButton, decreaseButton, themeButton);
 
   const fabToggle = createIconButton(menuIcon(), "Apri menu azioni");
   fabToggle.classList.add("fab-main");
@@ -166,6 +182,8 @@ export function createReaderShell(): HTMLElement {
     savePrefs(prefs);
   });
 
+  summarizeButton.addEventListener("click", summarizeDocument);
+
   fabToggle.addEventListener("click", () => {
     fabActions.classList.toggle("open");
   });
@@ -175,8 +193,86 @@ export function createReaderShell(): HTMLElement {
   }
 
   function renderContent(markdown: string) {
+    currentMarkdown = markdown;
     article.innerHTML = renderMarkdown(markdown);
     buildIndex();
+  }
+
+  async function summarizeDocument() {
+    summaryController?.abort();
+    summaryController = new AbortController();
+    renderSummaryStatus("Caricamento modello…", true);
+
+    try {
+      if (!llmService) {
+        const { DEFAULT_MODEL_ID, WebLlmService } = await import("../llm/webLlmService");
+        const { detectWebGpu } = await import("../llm/webLlmClient");
+        if (!(await detectWebGpu()).supported) {
+          renderSummaryStatus(
+            "WebGPU non disponibile. Usa localhost o HTTPS per caricare il modello.",
+            false,
+          );
+          return;
+        }
+        llmService = new WebLlmService(DEFAULT_MODEL_ID);
+      }
+      const result = await llmService.summarize(
+        currentMarkdown,
+        updateSummaryProgress,
+        summaryController.signal,
+      );
+      renderSummaryResult(result);
+    } catch {
+      renderSummaryStatus("Impossibile generare il riassunto.", false);
+    } finally {
+      summaryController = undefined;
+    }
+  }
+
+  function updateSummaryProgress(progress: ModelLoadProgress) {
+    renderSummaryStatus(`${progress.text} (${Math.round(progress.progress * 100)}%)`, true);
+  }
+
+  function renderSummaryResult(result: SummaryResult) {
+    if (result.ok) {
+      summaryPanel.hidden = false;
+      summaryPanel.innerHTML = `<div class="summary-header"><strong>Riassunto</strong></div><p class="summary-result"></p>`;
+      summaryPanel.querySelector(".summary-result")!.textContent = result.summary;
+      return;
+    }
+    if (result.reason === "aborted") {
+      renderSummaryStatus("Annullato", false);
+      return;
+    }
+
+    console.error(`WebLLM summary ${result.phase} failed`, result.cause);
+    const message =
+      result.phase === "initialization"
+        ? "Impossibile inizializzare il modello. Controlla la console del browser."
+        : "Impossibile generare il riassunto. Controlla la console del browser.";
+    renderSummaryStatus(message, false);
+  }
+
+  function renderSummaryStatus(message: string, cancellable: boolean) {
+    summaryPanel.hidden = false;
+    const header = document.createElement("div");
+    header.className = "summary-header";
+    const label = document.createElement("strong");
+    label.textContent = message;
+    header.append(label);
+    summaryPanel.replaceChildren(header);
+    if (cancellable) {
+      const cancelButton = document.createElement("button");
+      cancelButton.type = "button";
+      cancelButton.className = "summary-cancel";
+      cancelButton.title = "Annulla riassunto";
+      cancelButton.textContent = "Annulla";
+      cancelButton.addEventListener("click", () => {
+        summaryController?.abort();
+        renderSummaryStatus("Annullato", false);
+      });
+      summaryPanel.append(cancelButton);
+    }
   }
 
   function buildIndex() {
@@ -258,7 +354,7 @@ export function createReaderShell(): HTMLElement {
   }
 
   renderContent(SAMPLE_MARKDOWN);
-  container.append(topbar, main, fabContainer, fileInput);
+  container.append(topbar, summaryPanel, main, fabContainer, fileInput);
   return container;
 }
 

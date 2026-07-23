@@ -1,3 +1,4 @@
+// ai-generated: Codex | human-reviewed: yes | date: 2026-07-23
 /** @vitest-environment jsdom */
 
 import { describe, expect, it, beforeEach, vi } from "vitest";
@@ -87,6 +88,7 @@ describe("ReaderShell UI", () => {
     expect(buttons).toEqual([
       "Apri file",
       "Incolla dalla clipboard",
+      "Riassumi documento",
       "Indice",
       "Aumenta dimensione del carattere",
       "Riduci dimensione del carattere",
@@ -135,5 +137,116 @@ describe("ReaderShell UI", () => {
     const article = shell.querySelector(".reader-article") as HTMLElement;
     expect(article.textContent).toContain("Nuovo documento dal clipboard");
     expect(article.textContent).toContain("Contenuto incollato.");
+  });
+
+  it("summarizes the current document in a dedicated panel", async () => {
+    let resolveSummary!: (result: { ok: true; summary: string }) => void;
+    const summarize = vi.fn(
+      () => new Promise<{ ok: true; summary: string }>((resolve) => (resolveSummary = resolve)),
+    );
+    const shell = createReaderShell({ llmService: { summarize } });
+    const summarizeButton = shell.querySelector("button[title='Riassumi documento']") as HTMLButtonElement;
+
+    summarizeButton.click();
+    expect(shell.querySelector(".summary-panel")?.textContent).toContain("Caricamento");
+    expect(summarize).toHaveBeenCalledWith(
+      expect.stringContaining("Welcome to READAI.IO"),
+      expect.any(Function),
+      expect.any(AbortSignal),
+    );
+
+    resolveSummary({ ok: true, summary: "Questo è il riassunto." });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(shell.querySelector(".summary-panel")?.textContent).toContain("Questo è il riassunto.");
+    expect(shell.querySelector(".reader-article")?.textContent).toContain("Welcome to READAI.IO");
+  });
+
+  it("cancels an in-flight summary", () => {
+    const summarize = vi.fn(() => new Promise(() => undefined));
+    const shell = createReaderShell({ llmService: { summarize } });
+    shell.querySelector<HTMLButtonElement>("button[title='Riassumi documento']")?.click();
+
+    shell.querySelector<HTMLButtonElement>("button[title='Annulla riassunto']")?.click();
+
+    expect(shell.querySelector(".summary-panel")?.textContent).toContain("Annullato");
+  });
+
+  it("distinguishes initialization failures and logs their diagnostic cause", async () => {
+    const cause = new Error("artifact download failed");
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const summarize = vi.fn().mockResolvedValue({
+      ok: false as const,
+      phase: "initialization" as const,
+      reason: "initialization-failed" as const,
+      cause,
+    });
+    const shell = createReaderShell({ llmService: { summarize } });
+
+    shell.querySelector<HTMLButtonElement>("button[title='Riassumi documento']")?.click();
+    await vi.waitFor(() =>
+      expect(shell.querySelector(".summary-panel")?.textContent).toContain(
+        "Impossibile inizializzare il modello",
+      ),
+    );
+
+    expect(shell.querySelector(".summary-panel")?.textContent).not.toContain(cause.message);
+    expect(consoleError).toHaveBeenCalledWith(
+      "WebLLM summary initialization failed",
+      cause,
+    );
+  });
+
+  it("distinguishes generation failures and logs their diagnostic cause", async () => {
+    const cause = new Error("device lost");
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const summarize = vi.fn().mockResolvedValue({
+      ok: false as const,
+      phase: "generation" as const,
+      reason: "generation-failed" as const,
+      cause,
+    });
+    const shell = createReaderShell({ llmService: { summarize } });
+
+    shell.querySelector<HTMLButtonElement>("button[title='Riassumi documento']")?.click();
+    await vi.waitFor(() =>
+      expect(shell.querySelector(".summary-panel")?.textContent).toContain(
+        "Impossibile generare il riassunto",
+      ),
+    );
+
+    expect(shell.querySelector(".summary-panel")?.textContent).not.toContain(cause.message);
+    expect(consoleError).toHaveBeenCalledWith(
+      "WebLLM summary generation failed",
+      cause,
+    );
+  });
+
+  it("renders model progress as text instead of HTML", () => {
+    const summarize = vi.fn(async (_markdown, onProgress) => {
+      onProgress({ progress: 0.2, text: "<img src=x onerror=alert(1)>" });
+      return new Promise<never>(() => undefined);
+    });
+    const shell = createReaderShell({ llmService: { summarize } });
+
+    shell.querySelector<HTMLButtonElement>("button[title='Riassumi documento']")?.click();
+
+    expect(shell.querySelector(".summary-panel img")).toBeNull();
+    expect(shell.querySelector(".summary-panel")?.textContent).toContain("<img");
+  });
+
+  it("explains the secure-context requirement when WebGPU is unavailable", async () => {
+    const shell = createReaderShell();
+    shell.querySelector<HTMLButtonElement>("button[title='Riassumi documento']")?.click();
+    await vi.waitFor(() =>
+      expect(shell.querySelector(".summary-panel")?.textContent).toContain(
+        "WebGPU non disponibile",
+      ),
+    );
+
+    expect(shell.querySelector(".summary-panel")?.textContent).toContain(
+      "WebGPU non disponibile",
+    );
   });
 });
