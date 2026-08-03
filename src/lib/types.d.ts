@@ -15,3 +15,9 @@ declare module "prismjs/components/index.js" {
   const load: typeof loadLanguages;
   export default load;
 }
+
+// ai-generated: Codex | human-reviewed: yes | date: 2026-08-02
+declare module "*?validated-template" {
+  const template: import("./template-runtime/templateSchemaBoundary").ValidatedTemplateStructure;
+  export default template;
+}

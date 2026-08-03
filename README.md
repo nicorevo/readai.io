@@ -27,7 +27,7 @@ AI Markdown Viewer è una web app stateless che trasforma file e testo Markdown 
 
 - Build: `npm run build` esegue correttamente.
 - Test: suite unit, smoke test Chromium deterministico e verificatore GPU opt-in.
-- Modello verificato: `Llama-3.2-1B-Instruct-q4f16_1-MLC` su WebGPU Intel.
+- Modello verificato: `Llama-3.2-3B-Instruct-q4f16_1-MLC` su WebGPU Intel.
 
 ## Installazione
 
@@ -49,7 +49,13 @@ npm test -- --run
 npm run test:e2e
 ```
 
-La suite E2E costruisce e serve autonomamente l’output di produzione, disabilita la GPU e verifica una sola registrazione del service worker, risposta `webGpu: false` e assenza di errori runtime.
+La suite E2E costruisce e serve autonomamente l’output di produzione, disabilita la GPU
+e verifica una sola registrazione del service worker, risposta `webGpu: false` e assenza
+di errori runtime. Il worker è pubblicato all’URL stabile `/sw.js`; alias temporanei dei
+precedenti URL hashed consentono ai profili esistenti di migrare. La suite verifica
+inoltre l’aggiornamento tra due build e da una shell legacy sulla stessa origine, il
+fallback offline e la conservazione delle cache estranee, senza `Unregister` o
+cancellazione dello storage.
 
 Dal menu azioni è possibile avviare esplicitamente il riassunto del documento. Il caricamento WebLLM è lazy, mostra il progresso e non modifica il testo originale.
 
@@ -72,7 +78,6 @@ Questo comando richiede un host Vulkan/WebGPU e accesso alla rete al primo avvio
 - `tests/unit/` → unit test
 - `tests/e2e/` → smoke test e probe browser
 - `scripts/verify-webllm.mjs` → verifica GPU/modello opt-in
-- `specs/webllm-summary.md` → contratto della funzione di riassunto
 
 ## Note
 

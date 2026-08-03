@@ -1,0 +1,47 @@
+# ai-generated: Codex | human-reviewed: yes | date: 2026-07-27
+schemaVersion: 1
+template:
+  id: correction-evidence
+  version: 1
+  language: it
+  title: Titolo sintetico
+  purpose: Raccogliere un titolo sintetico e mostrarlo nel documento finale.
+provenance:
+  sourceKind: markdown
+  promptVersion: 1.0.3
+  provider: gemini-pro
+  generatedAt: 2026-07-27T17:00:00Z
+review:
+  status: pending
+  uncertainties: []
+fields:
+  - id: title
+    type: string
+    required: true
+    question: Qual è il titolo?
+    guidance:
+      purpose: Identificare il documento con un titolo.
+      explanation: Inserisci un titolo breve e riconoscibile.
+      validExamples:
+        - Iniziativa sintetica
+      invalidExamples:
+        - Non definito
+      semanticCriteria:
+        - Il valore rappresenta un titolo specifico.
+      clarificationTopics:
+        - Chiedere il tema quando il titolo è troppo generico.
+    validation:
+      kind: string
+      trim: true
+      minLength: 1
+      maxLength: 120
+rules: []
+conversation:
+  maxClarificationsPerField: 1
+  allowUserOverrideAfterClarification: true
+output:
+  format: markdown
+  blocks:
+    - type: heading
+      level: 1
+      field: title

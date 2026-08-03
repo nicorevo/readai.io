@@ -1,0 +1,121 @@
+schemaVersion: 1
+template:
+  id: project-brief
+  version: 1
+  language: it
+  title: Scheda progetto
+  purpose: Raccogliere un breve riepilogo di progetto.
+provenance:
+  sourceKind: text
+  promptVersion: 1.0.0
+  provider: manual-migration
+  generatedAt: 2026-07-31T00:00:00Z
+review:
+  status: approved
+  functionalReviewedAt: 2026-07-31T00:00:00Z
+  developerReviewedAt: 2026-07-31T00:00:00Z
+conversation:
+  maxClarificationsPerField: 2
+  allowUserOverrideAfterClarification: true
+fields:
+  - id: priority
+    type: enum
+    required: true
+    question: Qual è la priorità del progetto?
+    guidance:
+      purpose: Classificare la priorità.
+      explanation: Scegli il livello più adatto.
+      validExamples: [Alta]
+      invalidExamples: [Sconosciuta]
+      semanticCriteria: [Il valore identifica una priorità dichiarata.]
+      clarificationTopics: [Chiedere quale priorità descrive il progetto.]
+    validation:
+      kind: enum
+      options: [Bassa, Media, Alta]
+      caseSensitive: false
+  - id: project-name
+    type: string
+    required: true
+    question: Come si chiama il progetto?
+    guidance:
+      purpose: Identificare il progetto.
+      explanation: Inserisci un nome riconoscibile.
+      validExamples: [Aurora]
+      invalidExamples: [Testo casuale]
+      semanticCriteria: [Il valore identifica direttamente il progetto.]
+      clarificationTopics: [Chiedere il nome del progetto.]
+    validation:
+      kind: string
+      trim: true
+      minLength: 1
+      maxLength: 160
+  - id: owner
+    type: string
+    required: false
+    question: Chi è il responsabile?
+    guidance:
+      purpose: Identificare il responsabile.
+      explanation: Inserisci il nome della persona responsabile.
+      validExamples: [Ada]
+      invalidExamples: [Nessuno]
+      semanticCriteria: [Il valore identifica una persona responsabile.]
+      clarificationTopics: [Chiedere il nome del responsabile.]
+    validation:
+      kind: string
+      trim: true
+      minLength: 1
+      maxLength: 160
+  - id: milestones
+    type: string-list
+    required: false
+    question: Quali sono i traguardi?
+    guidance:
+      purpose: Elencare i traguardi del progetto.
+      explanation: Inserisci uno o più traguardi, se disponibili.
+      validExamples: [Design]
+      invalidExamples: [Elemento irrilevante]
+      semanticCriteria: [Ogni elemento identifica un traguardo.]
+      clarificationTopics: [Chiedere quale traguardo manca.]
+    validation:
+      kind: string-list
+      trimItems: true
+      minItems: 0
+      maxItems: 20
+      minItemLength: 1
+      maxItemLength: 160
+rules:
+  - kind: visible-if
+    target: owner
+    condition:
+      field: priority
+      operator: not-equals
+      value: Bassa
+output:
+  format: markdown
+  blocks:
+    - type: heading
+      level: 1
+      field: project-name
+    - type: paragraph
+      text: Riepilogo operativo
+    - type: label-value
+      label: Priorità
+      field: priority
+    - type: table
+      columns:
+        - header: Campo
+          field: owner
+        - header: Valore
+          field: priority
+    - type: label-value
+      label: Responsabile
+      field: owner
+    - type: conditional-section
+      title: Traguardi
+      condition:
+        field: milestones
+        operator: is-not-empty
+      blocks:
+        - type: list
+          style: unordered
+          field: milestones

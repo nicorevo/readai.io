@@ -1,0 +1,100 @@
+# ai-generated: Codex | human-reviewed: yes | date: 2026-08-03
+schemaVersion: 1
+template:
+  id: meeting-card
+  version: 1
+  language: it
+  title: Scheda incontro
+  purpose: Preparare una breve scheda informativa per un incontro pubblico.
+provenance:
+  sourceKind: markdown
+  promptVersion: 1.0.3
+  provider: gemini-pro
+  generatedAt: 2026-07-27T16:00:00Z
+review:
+  status: approved
+  functionalReviewedAt: 2026-08-03T07:27:43Z
+  developerReviewedAt: 2026-08-03T07:27:43Z
+  uncertainties: []
+fields:
+  - id: title
+    type: string
+    required: true
+    question: Qual è il titolo dell'incontro?
+    guidance:
+      purpose: Identificare chiaramente l'incontro nel documento finale.
+      explanation: Inserisci il nome ufficiale o descrittivo dell'incontro.
+      validExamples:
+        - Assemblea pubblica sul quartiere
+      invalidExamples:
+        - Non lo so
+      semanticCriteria:
+        - Il valore identifica uno specifico incontro.
+        - Il valore non è una data o un luogo.
+      clarificationTopics:
+        - Chiedere il nome completo quando è indicata soltanto una sigla non spiegata.
+    validation:
+      kind: string
+      trim: true
+      minLength: 1
+      maxLength: 120
+  - id: event-date
+    type: date
+    required: true
+    question: In quale data si svolge l'incontro?
+    guidance:
+      purpose: Indicare il giorno di calendario dell'incontro.
+      explanation: Inserisci una data italiana, ISO oppure relativa come oggi o domani.
+      validExamples:
+        - 2026-09-15
+        - 15/09/2026
+      invalidExamples:
+        - Nel pomeriggio
+      semanticCriteria:
+        - Il valore indica un giorno di calendario completo.
+      clarificationTopics:
+        - Chiedere anno o mese quando la data non li specifica.
+    validation:
+      kind: date
+      locale: it-IT
+      inputFormats:
+        - iso-date
+        - it-day-month-year
+        - it-relative-date
+      outputFormat: iso-date
+  - id: location
+    type: string
+    required: true
+    question: Dove si svolge l'incontro?
+    guidance:
+      purpose: Rendere riconoscibile il luogo dell'incontro.
+      explanation: Inserisci il nome della sede e, se disponibile, la località.
+      validExamples:
+        - Sala civica, Bologna
+      invalidExamples:
+        - Alle ore 18
+      semanticCriteria:
+        - Il valore identifica una sede fisica o una località.
+      clarificationTopics:
+        - Chiedere la località quando esistono più sedi con lo stesso nome.
+    validation:
+      kind: string
+      trim: true
+      minLength: 1
+      maxLength: 160
+rules: []
+conversation:
+  maxClarificationsPerField: 2
+  allowUserOverrideAfterClarification: true
+output:
+  format: markdown
+  blocks:
+    - type: heading
+      level: 1
+      field: title
+    - type: table
+      columns:
+        - header: Data
+          field: event-date
+        - header: Luogo
+          field: location

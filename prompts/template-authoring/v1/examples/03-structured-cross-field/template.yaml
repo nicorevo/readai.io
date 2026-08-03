@@ -1,0 +1,207 @@
+# ai-generated: Codex | human-reviewed: yes | date: 2026-08-03
+schemaVersion: 1
+template:
+  id: project-proposal-summary
+  version: 1
+  language: it
+  title: Sintesi proposta progettuale
+  purpose: Raccogliere e organizzare le informazioni principali di una proposta progettuale.
+provenance:
+  sourceKind: markdown
+  promptVersion: 1.0.3
+  provider: gemini-pro
+  generatedAt: 2026-07-27T16:20:00Z
+review:
+  status: approved
+  functionalReviewedAt: 2026-08-03T07:27:43Z
+  developerReviewedAt: 2026-08-03T07:27:43Z
+  uncertainties: []
+fields:
+  - id: project-name
+    type: string
+    required: true
+    question: Qual è il nome del progetto?
+    guidance:
+      purpose: Identificare in modo univoco la proposta progettuale.
+      explanation: Inserisci il nome completo usato per presentare il progetto.
+      validExamples:
+        - Quartieri verdi 2030
+      invalidExamples:
+        - Un progetto
+      semanticCriteria:
+        - Il valore identifica una proposta specifica.
+      clarificationTopics:
+        - Chiedere la denominazione completa quando è riportato soltanto un acronimo.
+    validation:
+      kind: string
+      trim: true
+      minLength: 1
+      maxLength: 160
+  - id: start-date
+    type: date
+    required: true
+    question: Qual è la data di avvio prevista?
+    guidance:
+      purpose: Definire l'inizio del calendario progettuale.
+      explanation: Inserisci il giorno previsto per l'avvio.
+      validExamples:
+        - 01/10/2026
+      invalidExamples:
+        - Autunno 2026
+      semanticCriteria:
+        - Il valore indica una data di calendario completa.
+      clarificationTopics:
+        - Chiedere giorno o mese quando manca una parte della data.
+    validation:
+      kind: date
+      locale: it-IT
+      inputFormats:
+        - iso-date
+        - it-day-month-year
+      outputFormat: iso-date
+  - id: end-date
+    type: date
+    required: true
+    question: Qual è la data di conclusione prevista?
+    guidance:
+      purpose: Definire la fine del calendario progettuale.
+      explanation: Inserisci il giorno previsto per la conclusione.
+      validExamples:
+        - 30/09/2027
+      invalidExamples:
+        - Fra un anno
+      semanticCriteria:
+        - Il valore indica una data di calendario completa.
+      clarificationTopics:
+        - Chiedere giorno o mese quando manca una parte della data.
+    validation:
+      kind: date
+      locale: it-IT
+      inputFormats:
+        - iso-date
+        - it-day-month-year
+      outputFormat: iso-date
+  - id: contact-email
+    type: string
+    required: false
+    question: Qual è l'indirizzo email di contatto?
+    guidance:
+      purpose: Fornire uno dei recapiti ammessi per la proposta.
+      explanation: Inserisci l'indirizzo email scelto come unico recapito.
+      validExamples:
+        - progetto@example.test
+      invalidExamples:
+        - Responsabile progetto
+      semanticCriteria:
+        - Il valore rappresenta un indirizzo email di contatto.
+      clarificationTopics:
+        - Chiedere di completare l'indirizzo quando manca la parte successiva alla chiocciola.
+    validation:
+      kind: string
+      trim: true
+      minLength: 3
+      maxLength: 254
+  - id: contact-phone
+    type: string
+    required: false
+    question: Qual è il numero di telefono di contatto?
+    guidance:
+      purpose: Fornire uno dei recapiti ammessi per la proposta.
+      explanation: Inserisci il numero scelto come unico recapito.
+      validExamples:
+        - +39 051 0000000
+      invalidExamples:
+        - Chiamare in ufficio
+      semanticCriteria:
+        - Il valore rappresenta un numero telefonico di contatto.
+      clarificationTopics:
+        - Chiedere il prefisso quando il numero non è utilizzabile senza di esso.
+    validation:
+      kind: string
+      trim: true
+      minLength: 3
+      maxLength: 40
+  - id: milestones
+    type: string-list
+    required: false
+    question: Quali sono le principali tappe del progetto?
+    guidance:
+      purpose: Riassumere le tappe significative del progetto.
+      explanation: Inserisci una tappa per elemento oppure salta esplicitamente il campo.
+      validExamples:
+        - Consultazione dei residenti
+        - Avvio dei lavori pilota
+      invalidExamples:
+        - Progetto interessante
+      semanticCriteria:
+        - Ogni elemento descrive un risultato o passaggio riconoscibile.
+      clarificationTopics:
+        - Chiedere il risultato atteso quando una tappa è descritta soltanto con una data.
+    validation:
+      kind: string-list
+      trimItems: true
+      minItems: 0
+      maxItems: 20
+      minItemLength: 1
+      maxItemLength: 240
+  - id: planned-budget
+    type: decimal
+    required: false
+    question: Qual è il budget previsto per il progetto?
+    guidance:
+      purpose: Riportare la stima economica disponibile per la proposta.
+      explanation: Inserisci un importo decimale in formato italiano se disponibile; il campo è facoltativo.
+      validExamples:
+        - 125000,50
+      invalidExamples:
+        - Budget adeguato
+      semanticCriteria:
+        - Il valore rappresenta un importo monetario numerico previsto.
+      clarificationTopics:
+        - Chiedere l'importo quando viene indicata soltanto una fascia qualitativa.
+    validation:
+      kind: decimal
+      locale: it-IT
+      inputFormat: it-decimal
+      minimum: 0
+      maximum: 10000000
+      decimalPlaces: 2
+rules:
+  - kind: date-order
+    earlierField: start-date
+    laterField: end-date
+  - kind: mutually-exclusive
+    fields:
+      - contact-email
+      - contact-phone
+  - kind: at-least-one
+    fields:
+      - contact-email
+      - contact-phone
+conversation:
+  maxClarificationsPerField: 3
+  allowUserOverrideAfterClarification: true
+output:
+  format: markdown
+  blocks:
+    - type: heading
+      level: 1
+      field: project-name
+    - type: table
+      columns:
+        - header: Avvio
+          field: start-date
+        - header: Conclusione
+          field: end-date
+    - type: table
+      columns:
+        - header: Email
+          field: contact-email
+        - header: Telefono
+          field: contact-phone
+    - type: list
+      style: unordered
+      field: milestones
+    - type: label-value
+      label: Budget previsto
+      field: planned-budget

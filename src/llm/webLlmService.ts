@@ -1,11 +1,12 @@
-// ai-generated: Codex | human-reviewed: yes | date: 2026-07-23
+// ai-generated: Codex | human-reviewed: yes | date: 2026-07-30
 import {
   CreateServiceWorkerMLCEngine,
   type InitProgressReport,
   type MLCEngineConfig,
 } from "@mlc-ai/web-llm";
 
-export const DEFAULT_MODEL_ID = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
+export const DEFAULT_MODEL_ID = "Llama-3.2-3B-Instruct-q4f16_1-MLC";
+export const INTERVIEW_MAX_TOKENS = 256;
 
 export type ModelLoadProgress = Pick<InitProgressReport, "progress" | "text">;
 export type ModelLoadResult =
@@ -26,14 +27,29 @@ export type SummaryResult =
       reason: "generation-failed";
       cause: unknown;
     };
+export type CompletionMessage = Readonly<{
+  role: "system" | "user";
+  content: string;
+}>;
+export type RawCompletionResult =
+  | { ok: true; response: unknown }
+  | Exclude<ModelLoadResult, { ok: true }>
+  | {
+      ok: false;
+      phase: "generation";
+      reason: "generation-failed";
+      cause: unknown;
+    };
 
 type WebLlmEngine = {
   chat: {
     completions: {
       create(options: {
-        messages: Array<{ role: "system" | "user"; content: string }>;
+        messages: readonly CompletionMessage[];
         temperature: number;
         max_tokens: number;
+        stream?: false;
+        response_format?: { type: "json_object"; schema: string };
       }): Promise<unknown>;
     };
   };
@@ -44,6 +60,31 @@ type EngineFactory = (
   config: MLCEngineConfig,
 ) => Promise<unknown>;
 
+async function requestWorkerModelReset(): Promise<void> {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
+  const requestId = crypto.randomUUID();
+  await new Promise<void>((resolve, reject) => {
+    const timeout = window.setTimeout(() => finish(new Error("reset-timeout")), 5_000);
+    const onMessage = (event: MessageEvent<unknown>) => {
+      const data = event.data;
+      if (
+        typeof data === "object" && data !== null &&
+        "version" in data && data.version === 1 &&
+        "type" in data && data.type === "reset-model" &&
+        "requestId" in data && data.requestId === requestId &&
+        "ok" in data && typeof data.ok === "boolean"
+      ) finish(data.ok ? undefined : new Error("reset-failed"));
+    };
+    const finish = (error?: Error) => {
+      window.clearTimeout(timeout);
+      navigator.serviceWorker.removeEventListener("message", onMessage);
+      error ? reject(error) : resolve();
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    navigator.serviceWorker.controller!.postMessage({ version: 1, type: "reset-model", requestId });
+  });
+}
+
 export class WebLlmService {
   private loadPromise?: Promise<ModelLoadResult>;
   private engine?: WebLlmEngine;
@@ -51,7 +92,14 @@ export class WebLlmService {
   constructor(
     private readonly modelId: string,
     private readonly createEngine: EngineFactory = CreateServiceWorkerMLCEngine,
+    private readonly recoverEngine: () => Promise<void> = requestWorkerModelReset,
   ) {}
+
+  private async recover(): Promise<void> {
+    this.engine = undefined;
+    this.loadPromise = undefined;
+    await this.recoverEngine().catch(() => undefined);
+  }
 
   load(
     onProgress: (progress: ModelLoadProgress) => void,
@@ -70,9 +118,8 @@ export class WebLlmService {
           this.engine = engine as WebLlmEngine;
           return { ok: true } as const;
         })
-        .catch((cause: unknown) => {
-          this.engine = undefined;
-          this.loadPromise = undefined;
+        .catch(async (cause: unknown) => {
+          await this.recover();
           return {
             ok: false,
             phase: "initialization",
@@ -131,6 +178,34 @@ export class WebLlmService {
       }
       return { ok: true, summary: summary.trim() };
     } catch (cause: unknown) {
+      await this.recover();
+      return { ok: false, phase: "generation", reason: "generation-failed", cause };
+    }
+  }
+
+  async completeJson(
+    messages: readonly CompletionMessage[],
+    schema: string,
+    onProgress: (progress: ModelLoadProgress) => void,
+    signal?: AbortSignal,
+  ): Promise<RawCompletionResult> {
+    if (signal?.aborted) return { ok: false, reason: "aborted" };
+    const loaded = await this.load(onProgress, signal);
+    if (!loaded.ok) return loaded;
+    if (signal?.aborted) return { ok: false, reason: "aborted" };
+
+    try {
+      const response = await this.engine!.chat.completions.create({
+        messages,
+        temperature: 0,
+        max_tokens: INTERVIEW_MAX_TOKENS,
+        stream: false,
+        response_format: { type: "json_object", schema },
+      });
+      if (signal?.aborted) return { ok: false, reason: "aborted" };
+      return { ok: true, response };
+    } catch (cause: unknown) {
+      await this.recover();
       return { ok: false, phase: "generation", reason: "generation-failed", cause };
     }
   }

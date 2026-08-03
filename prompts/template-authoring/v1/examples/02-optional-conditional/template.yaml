@@ -1,0 +1,179 @@
+# ai-generated: Codex | human-reviewed: yes | date: 2026-08-03
+schemaVersion: 1
+template:
+  id: seminar-publication
+  version: 1
+  language: it
+  title: Pubblicazione seminario
+  purpose: Raccogliere le informazioni necessarie per pubblicare un seminario.
+provenance:
+  sourceKind: markdown
+  promptVersion: 1.0.3
+  provider: chatgpt-pro
+  generatedAt: 2026-07-27T16:10:00Z
+review:
+  status: approved
+  functionalReviewedAt: 2026-08-03T07:27:43Z
+  developerReviewedAt: 2026-08-03T07:27:43Z
+  uncertainties: []
+fields:
+  - id: seminar-name
+    type: string
+    required: true
+    question: Qual è il nome del seminario?
+    guidance:
+      purpose: Identificare il seminario nella pubblicazione.
+      explanation: Inserisci il nome completo del seminario.
+      validExamples:
+        - Strategie per la mobilità sostenibile
+      invalidExamples:
+        - Seminario
+      semanticCriteria:
+        - Il valore distingue questo seminario da altri eventi.
+      clarificationTopics:
+        - Chiedere il tema distintivo quando il nome è troppo generico.
+    validation:
+      kind: string
+      trim: true
+      minLength: 1
+      maxLength: 140
+  - id: delivery-mode
+    type: enum
+    required: true
+    question: Il seminario è in presenza oppure online?
+    guidance:
+      purpose: Determinare quali informazioni logistiche devono essere richieste.
+      explanation: Seleziona una delle due modalità previste.
+      validExamples:
+        - In presenza
+        - Online
+      invalidExamples:
+        - Ibrido
+      semanticCriteria:
+        - Il valore corrisponde esattamente a una modalità supportata.
+      clarificationTopics:
+        - Chiedere quale modalità prevale quando vengono indicate entrambe.
+    validation:
+      kind: enum
+      options:
+        - In presenza
+        - Online
+      caseSensitive: false
+  - id: venue
+    type: string
+    required: false
+    question: In quale sede si svolge il seminario?
+    guidance:
+      purpose: Comunicare la sede del seminario in presenza.
+      explanation: Inserisci il nome della sede e la località necessaria a riconoscerla.
+      validExamples:
+        - Auditorium civico, Parma
+      invalidExamples:
+        - In presenza
+      semanticCriteria:
+        - Il valore identifica una sede fisica.
+      clarificationTopics:
+        - Chiedere la località quando la sede non è univoca.
+    validation:
+      kind: string
+      trim: true
+      minLength: 1
+      maxLength: 180
+  - id: connection-instructions
+    type: string
+    required: false
+    question: Quali istruzioni servono per collegarsi al seminario online?
+    guidance:
+      purpose: Permettere ai partecipanti di accedere al seminario online.
+      explanation: Inserisci istruzioni sintetiche e già autorizzate alla pubblicazione.
+      validExamples:
+        - Il collegamento sarà inviato agli iscritti via email.
+      invalidExamples:
+        - Online
+      semanticCriteria:
+        - Il valore spiega concretamente come ottenere o usare il collegamento.
+      clarificationTopics:
+        - Chiedere il canale di consegna quando non è specificato.
+    validation:
+      kind: string
+      trim: true
+      minLength: 1
+      maxLength: 300
+  - id: organization-notes
+    type: string
+    required: false
+    question: Vuoi aggiungere note organizzative?
+    guidance:
+      purpose: Raccogliere informazioni organizzative utili ma non obbligatorie.
+      explanation: Inserisci una breve nota oppure usa l'azione esplicita per saltare il campo.
+      validExamples:
+        - Accesso alla sala dalle ore 17.
+      invalidExamples:
+        - Nessuna risposta necessaria
+      semanticCriteria:
+        - Il valore contiene una nota pertinente all'organizzazione del seminario.
+      clarificationTopics:
+        - Chiedere a quale aspetto organizzativo si riferisce una nota ambigua.
+    validation:
+      kind: string
+      trim: true
+      minLength: 1
+      maxLength: 500
+rules:
+  - kind: visible-if
+    target: venue
+    condition:
+      field: delivery-mode
+      operator: equals
+      value: In presenza
+  - kind: required-if
+    target: venue
+    condition:
+      field: delivery-mode
+      operator: equals
+      value: In presenza
+  - kind: visible-if
+    target: connection-instructions
+    condition:
+      field: delivery-mode
+      operator: equals
+      value: Online
+  - kind: required-if
+    target: connection-instructions
+    condition:
+      field: delivery-mode
+      operator: equals
+      value: Online
+conversation:
+  maxClarificationsPerField: 2
+  allowUserOverrideAfterClarification: true
+output:
+  format: markdown
+  blocks:
+    - type: heading
+      level: 1
+      field: seminar-name
+    - type: label-value
+      label: Modalità
+      field: delivery-mode
+    - type: conditional-section
+      title: Sede
+      condition:
+        field: delivery-mode
+        operator: equals
+        value: In presenza
+      blocks:
+        - type: label-value
+          label: Sede
+          field: venue
+    - type: conditional-section
+      title: Collegamento
+      condition:
+        field: delivery-mode
+        operator: equals
+        value: Online
+      blocks:
+        - type: paragraph
+          field: connection-instructions
+    - type: paragraph
+      field: organization-notes

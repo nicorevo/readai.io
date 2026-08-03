@@ -1,4 +1,4 @@
-// ai-generated: Codex | human-reviewed: yes | date: 2026-07-23
+// ai-generated: Codex | human-reviewed: yes | date: 2026-08-02
 import { expect, test } from "@playwright/test";
 
 test("activates the generated worker and reports WebGPU capability", async ({
@@ -17,9 +17,7 @@ test("activates the generated worker and reports WebGPU capability", async ({
   const serviceWorkerStarted = context.waitForEvent("serviceworker");
   await page.goto("/");
   const serviceWorker = await serviceWorkerStarted;
-  expect(new URL(serviceWorker.url()).pathname).toMatch(
-    /^\/sw-[a-f0-9]+\.js$/,
-  );
+  expect(new URL(serviceWorker.url()).pathname).toBe("/sw.js");
 
   await expect.poll(() => context.serviceWorkers().length).toBe(1);
   await expect
@@ -34,7 +32,7 @@ test("activates the generated worker and reports WebGPU capability", async ({
     .poll(() =>
       page.evaluate(() => navigator.serviceWorker.controller?.scriptURL ?? ""),
     )
-    .toMatch(/\/sw-[a-f0-9]+\.js$/);
+    .toMatch(/\/sw\.js$/);
 
   const registrations = await page.evaluate(async () =>
     (await navigator.serviceWorker.getRegistrations()).map((item) => ({
@@ -53,9 +51,7 @@ test("activates the generated worker and reports WebGPU capability", async ({
     };
   });
   expect(registration.state).toBe("activated");
-  expect(new URL(registration.scriptUrl).pathname).toMatch(
-    /^\/sw-[a-f0-9]+\.js$/,
-  );
+  expect(new URL(registration.scriptUrl).pathname).toBe("/sw.js");
 
   const capability = await page.evaluate(async () => {
     const readyRegistration = await navigator.serviceWorker.ready;

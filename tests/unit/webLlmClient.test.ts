@@ -1,4 +1,4 @@
-// ai-generated: Codex | human-reviewed: yes | date: 2026-07-23
+// ai-generated: Codex | human-reviewed: yes | date: 2026-07-30
 import { describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_MODEL_ID,
@@ -7,7 +7,7 @@ import {
 
 describe("WebLlmService", () => {
   it("exposes the model used by the application and runtime verifier", () => {
-    expect(DEFAULT_MODEL_ID).toBe("Llama-3.2-1B-Instruct-q4f16_1-MLC");
+    expect(DEFAULT_MODEL_ID).toBe("Llama-3.2-3B-Instruct-q4f16_1-MLC");
   });
 
   it("loads once after explicit consent and forwards progress", async () => {
@@ -51,7 +51,8 @@ describe("WebLlmService", () => {
       .fn()
       .mockRejectedValueOnce(cause)
       .mockResolvedValueOnce({});
-    const service = new WebLlmService(DEFAULT_MODEL_ID, createEngine);
+    const recoverEngine = vi.fn().mockResolvedValue(undefined);
+    const service = new WebLlmService(DEFAULT_MODEL_ID, createEngine, recoverEngine);
 
     await expect(service.load(vi.fn())).resolves.toEqual({
       ok: false,
@@ -61,6 +62,7 @@ describe("WebLlmService", () => {
     });
     await expect(service.load(vi.fn())).resolves.toEqual({ ok: true });
     expect(createEngine).toHaveBeenCalledTimes(2);
+    expect(recoverEngine).toHaveBeenCalledOnce();
   });
 
   it("summarizes the document in Italian after loading the engine", async () => {
@@ -127,5 +129,96 @@ describe("WebLlmService", () => {
       reason: "generation-failed",
       cause: expect.any(Error),
     });
+  });
+
+  it("passes WebLLM a string JSON schema for constrained interview output", async () => {
+    const raw = { choices: [{ message: { content: "{\"next\":{\"kind\":\"completed\"}}" } }] };
+    const completion = vi.fn().mockResolvedValue(raw);
+    const create = vi.fn().mockResolvedValue({
+      chat: { completions: { create: completion } },
+    });
+    const service = new WebLlmService(DEFAULT_MODEL_ID, create);
+    const messages = [
+      { role: "system" as const, content: "JSON" },
+      { role: "user" as const, content: "{}" },
+    ];
+
+    await expect(service.completeJson(messages, '{"type":"object","required":["next"]}', vi.fn())).resolves.toEqual({
+      ok: true,
+      response: raw,
+    });
+    expect(completion).toHaveBeenCalledWith({
+      messages,
+      temperature: 0,
+      max_tokens: 256,
+      stream: false,
+      response_format: {
+        type: "json_object",
+        schema: expect.any(String),
+      },
+    });
+    const options = completion.mock.calls[0][0];
+    expect(JSON.parse(options.response_format.schema)).toMatchObject({
+      type: "object",
+      required: ["next"],
+    });
+  });
+
+  it("uses the caller-supplied schema for JSON completion", async () => {
+    const raw = { choices: [{ message: { content: '{"classification":"accepted"}' } }] };
+    const completion = vi.fn().mockResolvedValue(raw);
+    const create = vi.fn().mockResolvedValue({
+      chat: { completions: { create: completion } },
+    });
+    const service = new WebLlmService(DEFAULT_MODEL_ID, create);
+    const messages = [
+      { role: "system" as const, content: "Return JSON" },
+      { role: "user" as const, content: '{"candidate":"Evento"}' },
+    ];
+    const schema = '{"type":"object","required":["classification"]}';
+
+    await expect(service.completeJson(messages, schema, vi.fn())).resolves.toEqual({
+      ok: true,
+      response: raw,
+    });
+    expect(completion).toHaveBeenCalledWith({
+      messages,
+      temperature: 0,
+      max_tokens: 256,
+      stream: false,
+      response_format: { type: "json_object", schema },
+    });
+    expect(completion.mock.calls[0][0].messages).toBe(messages);
+  });
+
+  it("maps raw completion rejection while preserving its diagnostic cause", async () => {
+    const cause = new Error("worker lost");
+    const create = vi.fn().mockResolvedValue({
+      chat: { completions: { create: vi.fn().mockRejectedValue(cause) } },
+    });
+    const recoverEngine = vi.fn().mockResolvedValue(undefined);
+    const service = new WebLlmService(DEFAULT_MODEL_ID, create, recoverEngine);
+
+    await expect(service.completeJson([], '{"type":"object"}', vi.fn())).resolves.toEqual({
+      ok: false,
+      phase: "generation",
+      reason: "generation-failed",
+      cause,
+    });
+    expect(recoverEngine).toHaveBeenCalledOnce();
+  });
+
+  it("does not complete when aborted while loading", async () => {
+    let resolveEngine!: (engine: object) => void;
+    const completion = vi.fn();
+    const create = vi.fn(() => new Promise<object>((resolve) => (resolveEngine = resolve)));
+    const service = new WebLlmService(DEFAULT_MODEL_ID, create);
+    const controller = new AbortController();
+    const result = service.completeJson([], '{"type":"object"}', vi.fn(), controller.signal);
+    controller.abort();
+    resolveEngine({ chat: { completions: { create: completion } } });
+
+    await expect(result).resolves.toEqual({ ok: false, reason: "aborted" });
+    expect(completion).not.toHaveBeenCalled();
   });
 });
