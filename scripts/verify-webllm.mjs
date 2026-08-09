@@ -1,4 +1,4 @@
-// ai-generated: Codex | human-reviewed: yes | date: 2026-07-23
+// ai-generated: Codex | human-reviewed: yes | date: 2026-08-03
 import { unlink } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,16 +18,7 @@ try {
   await build({ root: projectRoot });
   await build({
     root: projectRoot,
-    configFile: false,
-    build: {
-      emptyOutDir: false,
-      lib: {
-        entry: resolve(projectRoot, "tests/e2e/fixtures/webllm-probe.ts"),
-        formats: ["es"],
-        fileName: () => "model-load-probe.js",
-      },
-      target: "esnext",
-    },
+    configFile: resolve(projectRoot, "vite.webllm-probe.config.ts"),
   });
 
   server = await preview({
@@ -54,10 +45,22 @@ try {
   const verificationUrl = `${baseUrl}/?webllm-verify=${Date.now()}`;
   await page.goto(verificationUrl);
   await page.evaluate(async () => {
-    const registrations = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(registrations.map((registration) => registration.unregister()));
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration || navigator.serviceWorker.controller?.scriptURL.endsWith("/sw.js")) return;
+    const controllerChanged = new Promise((resolve, reject) => {
+      const timeout = window.setTimeout(() => reject(new Error("Legacy worker update timeout")), 10_000);
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        window.clearTimeout(timeout);
+        resolve();
+      }, { once: true });
+    });
+    await registration.update();
+    await controllerChanged;
   });
   await page.goto(`${verificationUrl}&fresh-worker=1`);
+  await page.waitForFunction(() =>
+    navigator.serviceWorker.controller?.scriptURL.endsWith("/sw.js") === true,
+  );
 
   const gpuAvailable = await page.evaluate(async () => {
     const adapter = await navigator.gpu?.requestAdapter();
@@ -86,14 +89,15 @@ try {
           ),
         );
       }
-      const probe = await import("/model-load-probe.js");
-      return probe.verifySummaryGeneration();
+      const probe = await import(`/model-load-probe.js?probe=${Date.now()}`);
+      return probe.verifyInterviewGeneration();
     }),
     timeout,
   ]).finally(() => clearTimeout(timeoutId));
 
   console.log(
-    `Verified WebLLM completion with ${verification.modelId}: ${verification.summary}`,
+    `Verified WebLLM structured turn with ${verification.modelId} ` +
+      `in ${verification.elapsedMs} ms; validated=${verification.validated}`,
   );
 } finally {
   await context?.close();

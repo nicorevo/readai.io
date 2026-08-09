@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   PROTOCOL_VERSION,
   handleCapabilityRequest,
+  handleModelResetRequest,
   isWorkerRequest,
   isWorkerResponse,
 } from "../../src/llm/protocol";
@@ -102,6 +103,29 @@ describe("document filler worker protocol", () => {
     expect(waitUntil).not.toHaveBeenCalled();
     expect(detectCapability).not.toHaveBeenCalled();
     expect(postMessage).not.toHaveBeenCalled();
+  });
+
+  it("resets only the WebLLM engine and returns a correlated result", async () => {
+    const postMessage = vi.fn();
+    const pendingWork: Promise<unknown>[] = [];
+    const reset = vi.fn().mockResolvedValue(undefined);
+    const event = {
+      data: { version: PROTOCOL_VERSION, type: "reset-model", requestId: "reset-1" },
+      source: { postMessage },
+      stopImmediatePropagation: vi.fn(),
+      waitUntil: (work: Promise<unknown>) => pendingWork.push(work),
+    };
+
+    expect(handleModelResetRequest(event, reset)).toBe(true);
+    await Promise.all(pendingWork);
+
+    expect(reset).toHaveBeenCalledOnce();
+    expect(postMessage).toHaveBeenCalledWith({
+      version: PROTOCOL_VERSION,
+      type: "reset-model",
+      requestId: "reset-1",
+      ok: true,
+    });
   });
 });
 

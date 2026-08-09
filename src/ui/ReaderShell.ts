@@ -8,6 +8,18 @@ import type {
 } from "../llm/webLlmService";
 
 type SummaryService = Pick<WebLlmService, "summarize">;
+// ai-generated: Codex | human-reviewed: yes | date: 2026-07-23
+type GuidedCallbacks = Readonly<{
+  onPreview(markdown: string): void;
+  onComplete(result: Readonly<{ markdown: string }>): void;
+  onCancel(previousMarkdown: string): void;
+}>;
+type GuidedModalHandle = Readonly<{
+  element: HTMLDialogElement;
+  open(previousMarkdown: string, trigger?: HTMLElement): void;
+}>;
+export type InterviewModalFactory = (callbacks: GuidedCallbacks) => GuidedModalHandle | Promise<GuidedModalHandle>;
+export type ReaderShellOptions = Readonly<{ llmService?: SummaryService; createInterviewModal?: InterviewModalFactory }>;
 
 const SAMPLE_MARKDOWN = `# Welcome to READAI.IO
 
@@ -57,7 +69,7 @@ console.log(greet("READAI.IO"));
 Enjoy the experience.
 `;
 
-export function createReaderShell(options: { llmService?: SummaryService } = {}): HTMLElement {
+export function createReaderShell(options: ReaderShellOptions = {}): HTMLElement {
   const prefs = loadPrefs();
   let llmService = options.llmService;
   applyTheme(prefs.theme);
@@ -75,6 +87,11 @@ export function createReaderShell(options: { llmService?: SummaryService } = {})
   let currentFileName = "";
   let currentMarkdown = SAMPLE_MARKDOWN;
   let summaryController: AbortController | undefined;
+  let guidedModal: GuidedModalHandle | undefined;
+  let guidedStarting = false;
+  let guidedActive = false;
+  let guidedSnapshot = "";
+  let productionServicePromise: Promise<WebLlmService> | undefined;
 
   function updateTitle() {
     title.textContent = currentFileName ? `READAI.IO – ${currentFileName}` : "READAI.IO";
@@ -102,6 +119,11 @@ export function createReaderShell(options: { llmService?: SummaryService } = {})
   summaryPanel.className = "summary-panel";
   summaryPanel.hidden = true;
 
+  const guidedStatus = document.createElement("p");
+  guidedStatus.className = "guided-status";
+  guidedStatus.setAttribute("role", "status");
+  guidedStatus.hidden = true;
+
   main.append(indexPanel, content);
 
   const fabContainer = document.createElement("div");
@@ -113,12 +135,13 @@ export function createReaderShell(options: { llmService?: SummaryService } = {})
   const indexButton = createIconButton(indexIcon(), "Indice");
   const openButton = createIconButton(folderIcon(), "Apri file");
   const pasteButton = createIconButton(clipboardIcon(), "Incolla dalla clipboard");
+  const guidedButton = createIconButton("✎", "Compilazione guidata");
   const increaseButton = createIconButton(plusIcon(), "Aumenta dimensione del carattere");
   const decreaseButton = createIconButton(minusIcon(), "Riduci dimensione del carattere");
   const themeButton = createIconButton(themeIcon(prefs.theme), "Cambia tema");
   const summarizeButton = createIconButton("✦", "Riassumi documento");
 
-  fabActions.append(openButton, pasteButton, summarizeButton, indexButton, increaseButton, decreaseButton, themeButton);
+  fabActions.append(openButton, pasteButton, guidedButton, summarizeButton, indexButton, increaseButton, decreaseButton, themeButton);
 
   const fabToggle = createIconButton(menuIcon(), "Apri menu azioni");
   fabToggle.classList.add("fab-main");
@@ -130,6 +153,7 @@ export function createReaderShell(options: { llmService?: SummaryService } = {})
   fileInput.style.display = "none";
 
   fileInput.addEventListener("change", async () => {
+    if (guidedActive || guidedStarting) return;
     const file = fileInput.files?.[0];
     if (!file) {
       return;
@@ -152,6 +176,7 @@ export function createReaderShell(options: { llmService?: SummaryService } = {})
   container.addEventListener("drop", async (event) => {
     event.preventDefault();
     container.classList.remove("drop-target");
+    if (guidedActive || guidedStarting) return;
     const file = event.dataTransfer?.files?.[0];
     if (!file || (!file.type.includes("markdown") && !file.name.endsWith(".md"))) {
       return;
@@ -183,6 +208,7 @@ export function createReaderShell(options: { llmService?: SummaryService } = {})
   });
 
   summarizeButton.addEventListener("click", summarizeDocument);
+  guidedButton.addEventListener("click", startGuidedInterview);
 
   fabToggle.addEventListener("click", () => {
     fabActions.classList.toggle("open");
@@ -192,8 +218,89 @@ export function createReaderShell(options: { llmService?: SummaryService } = {})
     themeButton.innerHTML = themeIcon(prefs.theme);
   }
 
-  function renderContent(markdown: string) {
-    currentMarkdown = markdown;
+  // ai-generated: Codex | human-reviewed: yes | date: 2026-07-23
+  function finishGuidedInterview() {
+    guidedActive = false;
+    fabActions.classList.add("open");
+    guidedButton.focus();
+    container.classList.remove("previewing-document");
+    guidedStatus.hidden = true;
+    openButton.disabled = false;
+    pasteButton.disabled = false;
+  }
+
+  // ai-generated: Codex | human-reviewed: yes | date: 2026-07-23
+  function ensureProductionService(): Promise<WebLlmService> {
+    productionServicePromise ??= import("../llm/webLlmService")
+      .then(({ DEFAULT_MODEL_ID, WebLlmService: Service }) => new Service(DEFAULT_MODEL_ID))
+      .catch((cause: unknown) => {
+        productionServicePromise = undefined;
+        throw cause;
+      });
+    return productionServicePromise;
+  }
+
+  async function createProductionInterview(callbacks: GuidedCallbacks): Promise<GuidedModalHandle> {
+    const { createTemplateInterviewModal } = await import("./TemplateInterviewModal");
+    return createTemplateInterviewModal({
+      ...callbacks,
+    });
+  }
+
+  function previewGuidedDocument(markdown: string) {
+    if (!guidedActive) return;
+    renderContent(markdown, false);
+    container.classList.add("previewing-document");
+    guidedStatus.textContent = "Anteprima non confermata";
+    guidedStatus.hidden = false;
+  }
+
+  function completeGuidedDocument(result: Readonly<{ markdown: string }>) {
+    if (!guidedActive) return;
+    renderContent(result.markdown);
+    finishGuidedInterview();
+    void summarizeDocument();
+  }
+
+  function cancelGuidedDocument() {
+    if (!guidedActive) return;
+    renderContent(guidedSnapshot);
+    finishGuidedInterview();
+  }
+
+  async function startGuidedInterview() {
+    fabActions.classList.remove("open");
+    if (guidedStarting || guidedActive) return;
+    guidedStarting = true;
+    guidedSnapshot = currentMarkdown;
+    openButton.disabled = true;
+    pasteButton.disabled = true;
+    guidedStatus.hidden = true;
+    try {
+      if (!guidedModal) {
+        const factory = options.createInterviewModal ?? createProductionInterview;
+        guidedModal = await factory({
+          onPreview: previewGuidedDocument,
+          onComplete: completeGuidedDocument,
+          onCancel: cancelGuidedDocument,
+        });
+        container.append(guidedModal.element);
+      }
+      guidedActive = true;
+      guidedModal.open(currentMarkdown, guidedButton);
+    } catch {
+      guidedModal = undefined;
+      openButton.disabled = false;
+      pasteButton.disabled = false;
+      guidedStatus.textContent = "Compilazione guidata non disponibile.";
+      guidedStatus.hidden = false;
+    } finally {
+      guidedStarting = false;
+    }
+  }
+
+  function renderContent(markdown: string, commit = true) {
+    if (commit) currentMarkdown = markdown;
     article.innerHTML = renderMarkdown(markdown);
     buildIndex();
   }
@@ -205,7 +312,6 @@ export function createReaderShell(options: { llmService?: SummaryService } = {})
 
     try {
       if (!llmService) {
-        const { DEFAULT_MODEL_ID, WebLlmService } = await import("../llm/webLlmService");
         const { detectWebGpu } = await import("../llm/webLlmClient");
         if (!(await detectWebGpu()).supported) {
           renderSummaryStatus(
@@ -214,7 +320,7 @@ export function createReaderShell(options: { llmService?: SummaryService } = {})
           );
           return;
         }
-        llmService = new WebLlmService(DEFAULT_MODEL_ID);
+        llmService = await ensureProductionService();
       }
       const result = await llmService.summarize(
         currentMarkdown,
@@ -327,6 +433,7 @@ export function createReaderShell(options: { llmService?: SummaryService } = {})
   }
 
   async function pasteClipboard() {
+    if (guidedActive || guidedStarting) return;
     if (!navigator.clipboard?.readText) {
       return;
     }
@@ -354,7 +461,7 @@ export function createReaderShell(options: { llmService?: SummaryService } = {})
   }
 
   renderContent(SAMPLE_MARKDOWN);
-  container.append(topbar, summaryPanel, main, fabContainer, fileInput);
+  container.append(topbar, guidedStatus, summaryPanel, main, fabContainer, fileInput);
   return container;
 }
 

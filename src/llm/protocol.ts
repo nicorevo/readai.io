@@ -12,6 +12,12 @@ export type WorkerResponse = {
   webGpu: boolean;
 };
 
+type ModelResetRequest = {
+  version: typeof PROTOCOL_VERSION;
+  type: "reset-model";
+  requestId: string;
+};
+
 export type CapabilityMessageEvent = {
   data: unknown;
   source: { postMessage(message: unknown): void } | null;
@@ -58,6 +64,33 @@ export function handleCapabilityRequest(
         webGpu,
       });
     });
+  event.waitUntil(response);
+  return true;
+}
+
+export function handleModelResetRequest(
+  event: CapabilityMessageEvent,
+  resetModel: () => Promise<void>,
+): boolean {
+  const data = event.data;
+  if (
+    !isRecord(data) ||
+    data.version !== PROTOCOL_VERSION ||
+    data.type !== "reset-model" ||
+    typeof data.requestId !== "string" ||
+    !data.requestId
+  ) return false;
+  const request = data as ModelResetRequest;
+  event.stopImmediatePropagation();
+  const response = resetModel()
+    .then(() => ({ ok: true as const }))
+    .catch(() => ({ ok: false as const }))
+    .then(({ ok }) => event.source?.postMessage({
+      version: PROTOCOL_VERSION,
+      type: "reset-model",
+      requestId: request.requestId,
+      ok,
+    }));
   event.waitUntil(response);
   return true;
 }

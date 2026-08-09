@@ -1,0 +1,116 @@
+# ai-generated: Codex | human-reviewed: yes | date: 2026-07-28
+schemaVersion: 1
+template:
+  id: event-record
+  version: 1
+  language: it
+  title: Scheda evento
+  purpose: Raccoglie le informazioni essenziali di un evento.
+provenance:
+  sourceKind: other
+  promptVersion: 1.0.2
+  provider: manual-migration
+  generatedAt: 2026-07-28T16:10:24Z
+review:
+  status: approved
+  functionalReviewedAt: 2026-07-28T16:10:24Z
+  developerReviewedAt: 2026-07-28T16:10:24Z
+  uncertainties: []
+fields:
+  - id: title
+    type: string
+    required: true
+    question: Qual è il titolo dell'evento?
+    help: Inserisci un titolo breve e riconoscibile, ad esempio Incontro mensile.
+    guidance:
+      purpose: Identificare l'evento nel documento finale.
+      explanation: Inserisci un titolo breve e riconoscibile.
+      validExamples: [Incontro mensile]
+      invalidExamples: [Nessun titolo]
+      semanticCriteria: [Il testo identifica direttamente l'evento.]
+      clarificationTopics: [Chiedere quale nome distingue l'evento.]
+    validation: { kind: string, trim: true, minLength: 1, maxLength: 100000 }
+  - id: date
+    type: date
+    required: true
+    question: Qual è la data dell'evento?
+    help: Inserisci la data nel formato AAAA-MM-GG, ad esempio 2026-08-06.
+    guidance:
+      purpose: Indicare il giorno in cui si svolge l'evento.
+      explanation: Inserisci una data completa in formato ISO anno-mese-giorno.
+      validExamples: [2026-07-23]
+      invalidExamples: [23 luglio]
+      semanticCriteria: [Il valore rappresenta un giorno di calendario completo.]
+      clarificationTopics: [Chiedere anno mese e giorno mancanti.]
+    validation:
+      kind: date
+      locale: it-IT
+      inputFormats: [iso-date]
+      outputFormat: iso-date
+  - id: location
+    type: string
+    required: true
+    question: Dove si svolge l'evento?
+    help: Inserisci una sede o un luogo riconoscibile, ad esempio Sala verde.
+    guidance:
+      purpose: Indicare il luogo dell'evento.
+      explanation: Inserisci una sede o un luogo riconoscibile.
+      validExamples: [Sala verde]
+      invalidExamples: [Non specificato]
+      semanticCriteria: [Il testo identifica dove si svolge l'evento.]
+      clarificationTopics: [Chiedere il nome della sede o del luogo.]
+    validation: { kind: string, trim: true, minLength: 1, maxLength: 100000 }
+  - id: description
+    type: string
+    required: false
+    question: Vuoi aggiungere una descrizione?
+    help: Inserisci una breve descrizione pertinente oppure lascia vuoto.
+    guidance:
+      purpose: Aggiungere informazioni facoltative sull'evento.
+      explanation: Inserisci una breve descrizione pertinente oppure salta il campo.
+      validExamples: [Aggiornamento del gruppo]
+      invalidExamples: [Testo non relativo all'evento]
+      semanticCriteria: [Il testo aggiunge informazioni utili sull'evento.]
+      clarificationTopics: [Chiedere quale informazione aggiuntiva inserire.]
+    validation: { kind: string, trim: true, minLength: 0, maxLength: 100000 }
+  - id: participants
+    type: string-list
+    required: false
+    question: Chi partecipa all'evento?
+    help: Aggiungi ogni partecipante come elemento separato oppure salta il campo.
+    guidance:
+      purpose: Elencare i partecipanti facoltativi mantenendo ordine e duplicati.
+      explanation: Inserisci ogni partecipante come elemento separato oppure salta il campo.
+      validExamples: [Partecipante A]
+      invalidExamples: [Elemento vuoto]
+      semanticCriteria: [Ogni elemento identifica un partecipante.]
+      clarificationTopics: [Chiedere il nome del partecipante mancante.]
+    validation:
+      kind: string-list
+      trimItems: true
+      minItems: 0
+      maxItems: 1000
+      minItemLength: 1
+      maxItemLength: 10000
+rules: []
+conversation:
+  maxClarificationsPerField: 2
+  allowUserOverrideAfterClarification: true
+output:
+  format: markdown
+  blocks:
+    - { type: heading, level: 1, field: title }
+    - type: table
+      columns:
+        - { header: Data, field: date }
+        - { header: Luogo, field: location }
+    - type: conditional-section
+      title: Descrizione
+      condition: { field: description, operator: is-not-empty }
+      blocks:
+        - { type: paragraph, field: description }
+    - type: conditional-section
+      title: Partecipanti
+      condition: { field: participants, operator: is-not-empty }
+      blocks:
+        - { type: list, style: unordered, field: participants }

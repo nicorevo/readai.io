@@ -88,12 +88,107 @@ describe("ReaderShell UI", () => {
     expect(buttons).toEqual([
       "Apri file",
       "Incolla dalla clipboard",
+      "Compilazione guidata",
       "Riassumi documento",
       "Indice",
       "Aumenta dimensione del carattere",
       "Riduci dimensione del carattere",
       "Cambia tema",
     ]);
+  });
+
+  // ai-generated: Codex | human-reviewed: yes | date: 2026-07-23
+  it("opens one injected guided modal with the current Markdown and closes the FAB", async () => {
+    const open = vi.fn();
+    const element = document.createElement("dialog");
+    const createInterviewModal = vi.fn().mockResolvedValue({ element, open });
+    const shell = createReaderShell({ createInterviewModal });
+    const menu = shell.querySelector<HTMLButtonElement>("button[title='Apri menu azioni']")!;
+    const guided = shell.querySelector<HTMLButtonElement>("button[title='Compilazione guidata']")!;
+
+    menu.click();
+    guided.click();
+    guided.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalledOnce());
+
+    expect(createInterviewModal).toHaveBeenCalledOnce();
+    expect(open).toHaveBeenCalledWith(expect.stringContaining("Welcome to READAI.IO"), guided);
+    expect(shell.querySelector(".fab-actions")?.classList.contains("open")).toBe(false);
+    expect(shell.contains(element)).toBe(true);
+  });
+
+  it("starts the summary after guided document confirmation", async () => {
+    let callbacks!: Parameters<NonNullable<Parameters<typeof createReaderShell>[0]["createInterviewModal"]>>[0];
+    const summarize = vi.fn().mockResolvedValue({ ok: true as const, summary: "Riassunto guidato" });
+    const createInterviewModal = vi.fn((value) => {
+      callbacks = value;
+      return { element: document.createElement("dialog"), open: vi.fn() };
+    });
+    const shell = createReaderShell({ createInterviewModal, llmService: { summarize } });
+    shell.querySelector<HTMLButtonElement>("button[title='Compilazione guidata']")!.click();
+    await vi.waitFor(() => expect(callbacks).toBeDefined());
+    callbacks.onComplete({ markdown: "# Documento guidato\n" });
+    await vi.waitFor(() => expect(summarize).toHaveBeenCalledWith(
+      "# Documento guidato\n",
+      expect.any(Function),
+      expect.any(AbortSignal),
+    ));
+  });
+
+  it("recovers after guided modal factory failure without exposing its cause", async () => {
+    const createInterviewModal = vi.fn()
+      .mockRejectedValueOnce(new Error("secret native failure"))
+      .mockResolvedValueOnce({ element: document.createElement("dialog"), open: vi.fn() });
+    const shell = createReaderShell({ createInterviewModal });
+    const guided = shell.querySelector<HTMLButtonElement>("button[title='Compilazione guidata']")!;
+
+    guided.click();
+    await vi.waitFor(() => expect(shell.textContent).toContain("Compilazione guidata non disponibile"));
+    expect(shell.textContent).not.toContain("secret native failure");
+    guided.click();
+    await vi.waitFor(() => expect(createInterviewModal).toHaveBeenCalledTimes(2));
+  });
+
+  it("lazily creates the production guided modal without loading the model or checking WebGPU", async () => {
+    const shell = createReaderShell();
+    const guided = shell.querySelector<HTMLButtonElement>("button[title='Compilazione guidata']")!;
+
+    guided.click();
+    await vi.waitFor(() => expect(shell.querySelector("dialog")).toBeTruthy());
+
+    expect(shell.querySelector("dialog")?.textContent).toContain("Compilazione guidata");
+    expect(shell.querySelector("dialog")?.textContent).toContain("Compilazione locale");
+  });
+
+  it("treats preview as a reversible transaction and commits only on completion", async () => {
+    let callbacks!: Parameters<NonNullable<Parameters<typeof createReaderShell>[0]["createInterviewModal"]>>[0];
+    const open = vi.fn();
+    const createInterviewModal = vi.fn((value) => {
+      callbacks = value;
+      return { element: document.createElement("dialog"), open };
+    });
+    const shell = createReaderShell({ createInterviewModal });
+    const guided = shell.querySelector<HTMLButtonElement>("button[title='Compilazione guidata']")!;
+
+    guided.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalledOnce());
+    callbacks.onPreview("# Anteprima\n\n## Sezione nuova\n");
+    expect(shell.querySelector(".reader-article")?.textContent).toContain("Anteprima");
+    expect(shell.querySelector(".index-tree")?.textContent).toContain("Sezione nuova");
+    expect(shell.textContent).toContain("Anteprima non confermata");
+    expect(shell.querySelector<HTMLButtonElement>("button[title='Apri file']")?.disabled).toBe(true);
+
+    callbacks.onCancel("ignored callback value");
+    expect(shell.querySelector(".reader-article")?.textContent).toContain("Welcome to READAI.IO");
+    expect(shell.querySelector<HTMLElement>(".guided-status")?.hidden).toBe(true);
+
+    guided.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(2));
+    callbacks.onPreview("# Documento confermato\n");
+    callbacks.onComplete({ markdown: "# Documento confermato\n" });
+    guided.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(3));
+    expect(open.mock.calls[2][0]).toBe("# Documento confermato\n");
   });
 
   it("builds an index tree from rendered headings", () => {
