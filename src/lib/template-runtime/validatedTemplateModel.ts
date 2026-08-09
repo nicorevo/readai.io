@@ -53,6 +53,7 @@ export type TemplateFieldModel = Readonly<{
   type: FieldType;
   required: boolean;
   question: string;
+  help?: string;
   guidance: FieldGuidance;
   validation: FieldValidation;
 }>;

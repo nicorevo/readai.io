@@ -2,8 +2,8 @@
 "use strict";
 export const validate = validate20;
 export default validate20;
-const schema31 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://readai.io/schemas/template-v1.schema.json","$comment":"ai-generated: Codex | human-reviewed: yes | date: 2026-07-25","title":"READAI.IO declarative template v1 core","type":"object","additionalProperties":false,"required":["schemaVersion","template","provenance","review","fields","rules","conversation","output"],"properties":{"schemaVersion":{"const":1},"template":{"$ref":"#/$defs/templateIdentity"},"provenance":{"$ref":"#/$defs/provenance"},"review":{"$ref":"#/$defs/review"},"fields":{"type":"array","minItems":1,"maxItems":100,"items":{"$ref":"#/$defs/fieldCore"}},"rules":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/crossFieldRule"}},"conversation":{"$ref":"#/$defs/conversation"},"output":{"$ref":"#/$defs/markdownOutput"}},"$defs":{"identifier":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","minLength":1,"maxLength":80},"humanText":{"type":"string","minLength":1,"maxLength":2000},"timestamp":{"type":"string","pattern":"^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"},"templateIdentity":{"type":"object","additionalProperties":false,"required":["id","version","language","title","purpose"],"properties":{"id":{"$ref":"#/$defs/identifier"},"version":{"type":"integer","minimum":1,"maximum":2147483647},"language":{"type":"string","pattern":"^[a-z]{2}(?:-[A-Z]{2})?$","maxLength":5},"title":{"type":"string","minLength":1,"maxLength":160},"purpose":{"$ref":"#/$defs/humanText"}}},"provenance":{"type":"object","additionalProperties":false,"required":["sourceKind","promptVersion","provider","generatedAt"],"properties":{"sourceKind":{"enum":["pdf","docx","odt","markdown","text","other"]},"promptVersion":{"type":"string","pattern":"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$","maxLength":32},"provider":{"enum":["gemini-pro","chatgpt-pro","chatgpt-plus","manual-migration"]},"generatedAt":{"$ref":"#/$defs/timestamp"}}},"review":{"type":"object","additionalProperties":false,"required":["status"],"properties":{"status":{"enum":["pending","approved","rejected"]},"functionalReviewedAt":{"$ref":"#/$defs/timestamp"},"developerReviewedAt":{"$ref":"#/$defs/timestamp"},"uncertainties":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/reviewUncertainty"}}},"allOf":[{"if":{"properties":{"status":{"const":"approved"}},"required":["status"]},"then":{"properties":{"functionalReviewedAt":true,"developerReviewedAt":true,"uncertainties":{"type":"array","maxItems":0}},"required":["functionalReviewedAt","developerReviewedAt"]}}]},"reviewUncertainty":{"type":"object","additionalProperties":false,"required":["path","code","question"],"properties":{"path":{"type":"string","minLength":1,"maxLength":512,"pattern":"^(?:/(?:[^~/]|~[01])*)+$"},"code":{"enum":["source-ambiguous","source-missing","mapping-uncertain"]},"question":{"type":"string","minLength":1,"maxLength":500}}},"guidanceList":{"type":"array","minItems":1,"maxItems":10,"uniqueItems":true,"items":{"$ref":"#/$defs/humanText"}},"fieldGuidance":{"type":"object","additionalProperties":false,"required":["purpose","explanation","validExamples","invalidExamples","semanticCriteria","clarificationTopics"],"properties":{"purpose":{"$ref":"#/$defs/humanText"},"explanation":{"$ref":"#/$defs/humanText"},"validExamples":{"$ref":"#/$defs/guidanceList"},"invalidExamples":{"$ref":"#/$defs/guidanceList"},"semanticCriteria":{"$ref":"#/$defs/guidanceList"},"clarificationTopics":{"$ref":"#/$defs/guidanceList"}}},"stringValidation":{"type":"object","additionalProperties":false,"required":["kind","trim","minLength","maxLength"],"properties":{"kind":{"const":"string"},"trim":{"type":"boolean"},"minLength":{"type":"integer","minimum":0,"maximum":100000},"maxLength":{"type":"integer","minimum":1,"maximum":100000}}},"dateValidation":{"type":"object","additionalProperties":false,"required":["kind","locale","inputFormats","outputFormat"],"properties":{"kind":{"const":"date"},"locale":{"const":"it-IT"},"inputFormats":{"type":"array","minItems":1,"maxItems":3,"uniqueItems":true,"items":{"enum":["iso-date","it-day-month-year","it-relative-date"]}},"outputFormat":{"const":"iso-date"}}},"enumValidation":{"type":"object","additionalProperties":false,"required":["kind","options","caseSensitive"],"properties":{"kind":{"const":"enum"},"options":{"type":"array","minItems":1,"maxItems":100,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":160}},"caseSensitive":{"type":"boolean"}}},"stringListValidation":{"type":"object","additionalProperties":false,"required":["kind","trimItems","minItems","maxItems","minItemLength","maxItemLength"],"properties":{"kind":{"const":"string-list"},"trimItems":{"type":"boolean"},"minItems":{"type":"integer","minimum":0,"maximum":1000},"maxItems":{"type":"integer","minimum":1,"maximum":1000},"minItemLength":{"type":"integer","minimum":0,"maximum":10000},"maxItemLength":{"type":"integer","minimum":1,"maximum":10000}}},"booleanValidation":{"type":"object","additionalProperties":false,"required":["kind","locale","trueValues","falseValues"],"properties":{"kind":{"const":"boolean"},"locale":{"const":"it-IT"},"trueValues":{"$ref":"#/$defs/booleanLabels"},"falseValues":{"$ref":"#/$defs/booleanLabels"}}},"booleanLabels":{"type":"array","minItems":1,"maxItems":10,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":32}},"integerValidation":{"type":"object","additionalProperties":false,"required":["kind","inputFormat","minimum","maximum"],"properties":{"kind":{"const":"integer"},"inputFormat":{"const":"plain-integer"},"minimum":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"maximum":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}}},"decimalValidation":{"type":"object","additionalProperties":false,"required":["kind","locale","inputFormat","minimum","maximum","decimalPlaces"],"properties":{"kind":{"const":"decimal"},"locale":{"const":"it-IT"},"inputFormat":{"enum":["plain-decimal","it-decimal"]},"minimum":{"type":"number","minimum":-1000000000000,"maximum":1000000000000},"maximum":{"type":"number","minimum":-1000000000000,"maximum":1000000000000},"decimalPlaces":{"type":"integer","minimum":0,"maximum":6}}},"comparisonCondition":{"type":"object","additionalProperties":false,"required":["field","operator","value"],"properties":{"field":{"$ref":"#/$defs/identifier"},"operator":{"enum":["equals","not-equals","includes"]},"value":{"anyOf":[{"type":"string","maxLength":2000},{"type":"number"},{"type":"boolean"},{"type":"null"}]}}},"presenceCondition":{"type":"object","additionalProperties":false,"required":["field","operator"],"properties":{"field":{"$ref":"#/$defs/identifier"},"operator":{"enum":["is-empty","is-not-empty"]}}},"condition":{"oneOf":[{"$ref":"#/$defs/comparisonCondition"},{"$ref":"#/$defs/presenceCondition"}]},"conditionalRule":{"type":"object","additionalProperties":false,"required":["kind","target","condition"],"properties":{"kind":{"enum":["required-if","visible-if"]},"target":{"$ref":"#/$defs/identifier"},"condition":{"$ref":"#/$defs/condition"}}},"dateOrderRule":{"type":"object","additionalProperties":false,"required":["kind","earlierField","laterField"],"properties":{"kind":{"const":"date-order"},"earlierField":{"$ref":"#/$defs/identifier"},"laterField":{"$ref":"#/$defs/identifier"}}},"fieldSetRule":{"type":"object","additionalProperties":false,"required":["kind","fields"],"properties":{"kind":{"enum":["mutually-exclusive","at-least-one"]},"fields":{"type":"array","minItems":2,"maxItems":10,"uniqueItems":true,"items":{"$ref":"#/$defs/identifier"}}}},"crossFieldRule":{"oneOf":[{"$ref":"#/$defs/conditionalRule"},{"$ref":"#/$defs/dateOrderRule"},{"$ref":"#/$defs/fieldSetRule"}]},"conversation":{"type":"object","additionalProperties":false,"required":["maxClarificationsPerField","allowUserOverrideAfterClarification"],"properties":{"maxClarificationsPerField":{"type":"integer","minimum":1,"maximum":3},"allowUserOverrideAfterClarification":{"const":true}}},"headingBlock":{"type":"object","additionalProperties":false,"required":["type","level"],"properties":{"type":{"const":"heading"},"level":{"type":"integer","minimum":1,"maximum":6},"field":{"$ref":"#/$defs/identifier"},"text":{"type":"string","minLength":1,"maxLength":160}},"oneOf":[{"required":["field"],"properties":{"field":true,"text":false}},{"required":["text"],"properties":{"field":false,"text":true}}]},"paragraphBlock":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"const":"paragraph"},"field":{"$ref":"#/$defs/identifier"},"text":{"$ref":"#/$defs/humanText"}},"oneOf":[{"required":["field"],"properties":{"field":true,"text":false}},{"required":["text"],"properties":{"field":false,"text":true}}]},"labelValueBlock":{"type":"object","additionalProperties":false,"required":["type","label","field"],"properties":{"type":{"const":"label-value"},"label":{"type":"string","minLength":1,"maxLength":160},"field":{"$ref":"#/$defs/identifier"}}},"tableColumn":{"type":"object","additionalProperties":false,"required":["header","field"],"properties":{"header":{"type":"string","minLength":1,"maxLength":160},"field":{"$ref":"#/$defs/identifier"}}},"tableBlock":{"type":"object","additionalProperties":false,"required":["type","columns"],"properties":{"type":{"const":"table"},"columns":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/tableColumn"}}}},"listBlock":{"type":"object","additionalProperties":false,"required":["type","style","field"],"properties":{"type":{"const":"list"},"style":{"enum":["ordered","unordered"]},"field":{"$ref":"#/$defs/identifier"}}},"basicOutputBlock":{"oneOf":[{"$ref":"#/$defs/headingBlock"},{"$ref":"#/$defs/paragraphBlock"},{"$ref":"#/$defs/labelValueBlock"},{"$ref":"#/$defs/tableBlock"},{"$ref":"#/$defs/listBlock"}]},"conditionalSectionBlock":{"type":"object","additionalProperties":false,"required":["type","title","condition","blocks"],"properties":{"type":{"const":"conditional-section"},"title":{"type":"string","minLength":1,"maxLength":160},"condition":{"$ref":"#/$defs/condition"},"blocks":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/basicOutputBlock"}}}},"outputBlock":{"oneOf":[{"$ref":"#/$defs/basicOutputBlock"},{"$ref":"#/$defs/conditionalSectionBlock"}]},"markdownOutput":{"type":"object","additionalProperties":false,"required":["format","blocks"],"properties":{"format":{"const":"markdown"},"blocks":{"type":"array","minItems":1,"maxItems":100,"items":{"$ref":"#/$defs/outputBlock"}}}},"fieldValidation":{"oneOf":[{"$ref":"#/$defs/stringValidation"},{"$ref":"#/$defs/dateValidation"},{"$ref":"#/$defs/enumValidation"},{"$ref":"#/$defs/stringListValidation"},{"$ref":"#/$defs/booleanValidation"},{"$ref":"#/$defs/integerValidation"},{"$ref":"#/$defs/decimalValidation"}]},"fieldCore":{"type":"object","additionalProperties":false,"required":["id","type","required","question","guidance","validation"],"properties":{"id":{"$ref":"#/$defs/identifier"},"type":{"enum":["string","date","enum","string-list","boolean","integer","decimal"]},"required":{"type":"boolean"},"question":{"$ref":"#/$defs/humanText"},"guidance":{"$ref":"#/$defs/fieldGuidance"},"validation":{"$ref":"#/$defs/fieldValidation"}},"allOf":[{"if":{"properties":{"type":{"const":"string"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/stringValidation"}}}},{"if":{"properties":{"type":{"const":"date"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/dateValidation"}}}},{"if":{"properties":{"type":{"const":"enum"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/enumValidation"}}}},{"if":{"properties":{"type":{"const":"string-list"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/stringListValidation"}}}},{"if":{"properties":{"type":{"const":"boolean"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/booleanValidation"}}}},{"if":{"properties":{"type":{"const":"integer"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/integerValidation"}}}},{"if":{"properties":{"type":{"const":"decimal"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/decimalValidation"}}}}]}}};
-const schema78 = {"type":"object","additionalProperties":false,"required":["maxClarificationsPerField","allowUserOverrideAfterClarification"],"properties":{"maxClarificationsPerField":{"type":"integer","minimum":1,"maximum":3},"allowUserOverrideAfterClarification":{"const":true}}};
+const schema31 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://readai.io/schemas/template-v1.schema.json","$comment":"ai-generated: Codex | human-reviewed: yes | date: 2026-07-25","title":"READAI.IO declarative template v1 core","type":"object","additionalProperties":false,"required":["schemaVersion","template","provenance","review","fields","rules","conversation","output"],"properties":{"schemaVersion":{"const":1},"template":{"$ref":"#/$defs/templateIdentity"},"provenance":{"$ref":"#/$defs/provenance"},"review":{"$ref":"#/$defs/review"},"fields":{"type":"array","minItems":1,"maxItems":100,"items":{"$ref":"#/$defs/fieldCore"}},"rules":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/crossFieldRule"}},"conversation":{"$ref":"#/$defs/conversation"},"output":{"$ref":"#/$defs/markdownOutput"}},"$defs":{"identifier":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","minLength":1,"maxLength":80},"humanText":{"type":"string","minLength":1,"maxLength":2000},"timestamp":{"type":"string","pattern":"^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"},"templateIdentity":{"type":"object","additionalProperties":false,"required":["id","version","language","title","purpose"],"properties":{"id":{"$ref":"#/$defs/identifier"},"version":{"type":"integer","minimum":1,"maximum":2147483647},"language":{"type":"string","pattern":"^[a-z]{2}(?:-[A-Z]{2})?$","maxLength":5},"title":{"type":"string","minLength":1,"maxLength":160},"purpose":{"$ref":"#/$defs/humanText"}}},"provenance":{"type":"object","additionalProperties":false,"required":["sourceKind","promptVersion","provider","generatedAt"],"properties":{"sourceKind":{"enum":["pdf","docx","odt","markdown","text","other"]},"promptVersion":{"type":"string","pattern":"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$","maxLength":32},"provider":{"enum":["gemini-pro","chatgpt-pro","chatgpt-plus","manual-migration"]},"generatedAt":{"$ref":"#/$defs/timestamp"}}},"review":{"type":"object","additionalProperties":false,"required":["status"],"properties":{"status":{"enum":["pending","approved","rejected"]},"functionalReviewedAt":{"$ref":"#/$defs/timestamp"},"developerReviewedAt":{"$ref":"#/$defs/timestamp"},"uncertainties":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/reviewUncertainty"}}},"allOf":[{"if":{"properties":{"status":{"const":"approved"}},"required":["status"]},"then":{"properties":{"functionalReviewedAt":true,"developerReviewedAt":true,"uncertainties":{"type":"array","maxItems":0}},"required":["functionalReviewedAt","developerReviewedAt"]}}]},"reviewUncertainty":{"type":"object","additionalProperties":false,"required":["path","code","question"],"properties":{"path":{"type":"string","minLength":1,"maxLength":512,"pattern":"^(?:/(?:[^~/]|~[01])*)+$"},"code":{"enum":["source-ambiguous","source-missing","mapping-uncertain"]},"question":{"type":"string","minLength":1,"maxLength":500}}},"guidanceList":{"type":"array","minItems":1,"maxItems":10,"uniqueItems":true,"items":{"$ref":"#/$defs/humanText"}},"fieldGuidance":{"type":"object","additionalProperties":false,"required":["purpose","explanation","validExamples","invalidExamples","semanticCriteria","clarificationTopics"],"properties":{"purpose":{"$ref":"#/$defs/humanText"},"explanation":{"$ref":"#/$defs/humanText"},"validExamples":{"$ref":"#/$defs/guidanceList"},"invalidExamples":{"$ref":"#/$defs/guidanceList"},"semanticCriteria":{"$ref":"#/$defs/guidanceList"},"clarificationTopics":{"$ref":"#/$defs/guidanceList"}}},"stringValidation":{"type":"object","additionalProperties":false,"required":["kind","trim","minLength","maxLength"],"properties":{"kind":{"const":"string"},"trim":{"type":"boolean"},"minLength":{"type":"integer","minimum":0,"maximum":100000},"maxLength":{"type":"integer","minimum":1,"maximum":100000}}},"dateValidation":{"type":"object","additionalProperties":false,"required":["kind","locale","inputFormats","outputFormat"],"properties":{"kind":{"const":"date"},"locale":{"const":"it-IT"},"inputFormats":{"type":"array","minItems":1,"maxItems":3,"uniqueItems":true,"items":{"enum":["iso-date","it-day-month-year","it-relative-date"]}},"outputFormat":{"const":"iso-date"}}},"enumValidation":{"type":"object","additionalProperties":false,"required":["kind","options","caseSensitive"],"properties":{"kind":{"const":"enum"},"options":{"type":"array","minItems":1,"maxItems":100,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":160}},"caseSensitive":{"type":"boolean"}}},"stringListValidation":{"type":"object","additionalProperties":false,"required":["kind","trimItems","minItems","maxItems","minItemLength","maxItemLength"],"properties":{"kind":{"const":"string-list"},"trimItems":{"type":"boolean"},"minItems":{"type":"integer","minimum":0,"maximum":1000},"maxItems":{"type":"integer","minimum":1,"maximum":1000},"minItemLength":{"type":"integer","minimum":0,"maximum":10000},"maxItemLength":{"type":"integer","minimum":1,"maximum":10000}}},"booleanValidation":{"type":"object","additionalProperties":false,"required":["kind","locale","trueValues","falseValues"],"properties":{"kind":{"const":"boolean"},"locale":{"const":"it-IT"},"trueValues":{"$ref":"#/$defs/booleanLabels"},"falseValues":{"$ref":"#/$defs/booleanLabels"}}},"booleanLabels":{"type":"array","minItems":1,"maxItems":10,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":32}},"integerValidation":{"type":"object","additionalProperties":false,"required":["kind","inputFormat","minimum","maximum"],"properties":{"kind":{"const":"integer"},"inputFormat":{"const":"plain-integer"},"minimum":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"maximum":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}}},"decimalValidation":{"type":"object","additionalProperties":false,"required":["kind","locale","inputFormat","minimum","maximum","decimalPlaces"],"properties":{"kind":{"const":"decimal"},"locale":{"const":"it-IT"},"inputFormat":{"enum":["plain-decimal","it-decimal"]},"minimum":{"type":"number","minimum":-1000000000000,"maximum":1000000000000},"maximum":{"type":"number","minimum":-1000000000000,"maximum":1000000000000},"decimalPlaces":{"type":"integer","minimum":0,"maximum":6}}},"comparisonCondition":{"type":"object","additionalProperties":false,"required":["field","operator","value"],"properties":{"field":{"$ref":"#/$defs/identifier"},"operator":{"enum":["equals","not-equals","includes"]},"value":{"anyOf":[{"type":"string","maxLength":2000},{"type":"number"},{"type":"boolean"},{"type":"null"}]}}},"presenceCondition":{"type":"object","additionalProperties":false,"required":["field","operator"],"properties":{"field":{"$ref":"#/$defs/identifier"},"operator":{"enum":["is-empty","is-not-empty"]}}},"condition":{"oneOf":[{"$ref":"#/$defs/comparisonCondition"},{"$ref":"#/$defs/presenceCondition"}]},"conditionalRule":{"type":"object","additionalProperties":false,"required":["kind","target","condition"],"properties":{"kind":{"enum":["required-if","visible-if"]},"target":{"$ref":"#/$defs/identifier"},"condition":{"$ref":"#/$defs/condition"}}},"dateOrderRule":{"type":"object","additionalProperties":false,"required":["kind","earlierField","laterField"],"properties":{"kind":{"const":"date-order"},"earlierField":{"$ref":"#/$defs/identifier"},"laterField":{"$ref":"#/$defs/identifier"}}},"fieldSetRule":{"type":"object","additionalProperties":false,"required":["kind","fields"],"properties":{"kind":{"enum":["mutually-exclusive","at-least-one"]},"fields":{"type":"array","minItems":2,"maxItems":10,"uniqueItems":true,"items":{"$ref":"#/$defs/identifier"}}}},"crossFieldRule":{"oneOf":[{"$ref":"#/$defs/conditionalRule"},{"$ref":"#/$defs/dateOrderRule"},{"$ref":"#/$defs/fieldSetRule"}]},"conversation":{"type":"object","additionalProperties":false,"required":["maxClarificationsPerField","allowUserOverrideAfterClarification"],"properties":{"maxClarificationsPerField":{"type":"integer","minimum":1,"maximum":3},"allowUserOverrideAfterClarification":{"const":true}}},"headingBlock":{"type":"object","additionalProperties":false,"required":["type","level"],"properties":{"type":{"const":"heading"},"level":{"type":"integer","minimum":1,"maximum":6},"field":{"$ref":"#/$defs/identifier"},"text":{"type":"string","minLength":1,"maxLength":160}},"oneOf":[{"required":["field"],"properties":{"field":true,"text":false}},{"required":["text"],"properties":{"field":false,"text":true}}]},"paragraphBlock":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"const":"paragraph"},"field":{"$ref":"#/$defs/identifier"},"text":{"$ref":"#/$defs/humanText"}},"oneOf":[{"required":["field"],"properties":{"field":true,"text":false}},{"required":["text"],"properties":{"field":false,"text":true}}]},"labelValueBlock":{"type":"object","additionalProperties":false,"required":["type","label","field"],"properties":{"type":{"const":"label-value"},"label":{"type":"string","minLength":1,"maxLength":160},"field":{"$ref":"#/$defs/identifier"}}},"tableColumn":{"type":"object","additionalProperties":false,"required":["header","field"],"properties":{"header":{"type":"string","minLength":1,"maxLength":160},"field":{"$ref":"#/$defs/identifier"}}},"tableBlock":{"type":"object","additionalProperties":false,"required":["type","columns"],"properties":{"type":{"const":"table"},"columns":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/tableColumn"}}}},"listBlock":{"type":"object","additionalProperties":false,"required":["type","style","field"],"properties":{"type":{"const":"list"},"style":{"enum":["ordered","unordered"]},"field":{"$ref":"#/$defs/identifier"}}},"basicOutputBlock":{"oneOf":[{"$ref":"#/$defs/headingBlock"},{"$ref":"#/$defs/paragraphBlock"},{"$ref":"#/$defs/labelValueBlock"},{"$ref":"#/$defs/tableBlock"},{"$ref":"#/$defs/listBlock"}]},"conditionalSectionBlock":{"type":"object","additionalProperties":false,"required":["type","title","condition","blocks"],"properties":{"type":{"const":"conditional-section"},"title":{"type":"string","minLength":1,"maxLength":160},"condition":{"$ref":"#/$defs/condition"},"blocks":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/basicOutputBlock"}}}},"outputBlock":{"oneOf":[{"$ref":"#/$defs/basicOutputBlock"},{"$ref":"#/$defs/conditionalSectionBlock"}]},"markdownOutput":{"type":"object","additionalProperties":false,"required":["format","blocks"],"properties":{"format":{"const":"markdown"},"blocks":{"type":"array","minItems":1,"maxItems":100,"items":{"$ref":"#/$defs/outputBlock"}}}},"fieldValidation":{"oneOf":[{"$ref":"#/$defs/stringValidation"},{"$ref":"#/$defs/dateValidation"},{"$ref":"#/$defs/enumValidation"},{"$ref":"#/$defs/stringListValidation"},{"$ref":"#/$defs/booleanValidation"},{"$ref":"#/$defs/integerValidation"},{"$ref":"#/$defs/decimalValidation"}]},"fieldCore":{"type":"object","additionalProperties":false,"required":["id","type","required","question","guidance","validation"],"properties":{"id":{"$ref":"#/$defs/identifier"},"type":{"enum":["string","date","enum","string-list","boolean","integer","decimal"]},"required":{"type":"boolean"},"question":{"$ref":"#/$defs/humanText"},"help":{"$ref":"#/$defs/humanText"},"guidance":{"$ref":"#/$defs/fieldGuidance"},"validation":{"$ref":"#/$defs/fieldValidation"}},"allOf":[{"if":{"properties":{"type":{"const":"string"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/stringValidation"}}}},{"if":{"properties":{"type":{"const":"date"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/dateValidation"}}}},{"if":{"properties":{"type":{"const":"enum"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/enumValidation"}}}},{"if":{"properties":{"type":{"const":"string-list"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/stringListValidation"}}}},{"if":{"properties":{"type":{"const":"boolean"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/booleanValidation"}}}},{"if":{"properties":{"type":{"const":"integer"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/integerValidation"}}}},{"if":{"properties":{"type":{"const":"decimal"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/decimalValidation"}}}}]}}};
+const schema79 = {"type":"object","additionalProperties":false,"required":["maxClarificationsPerField","allowUserOverrideAfterClarification"],"properties":{"maxClarificationsPerField":{"type":"integer","minimum":1,"maximum":3},"allowUserOverrideAfterClarification":{"const":true}}};
 const schema32 = {"type":"object","additionalProperties":false,"required":["id","version","language","title","purpose"],"properties":{"id":{"$ref":"#/$defs/identifier"},"version":{"type":"integer","minimum":1,"maximum":2147483647},"language":{"type":"string","pattern":"^[a-z]{2}(?:-[A-Z]{2})?$","maxLength":5},"title":{"type":"string","minLength":1,"maxLength":160},"purpose":{"$ref":"#/$defs/humanText"}}};
 const schema33 = {"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","minLength":1,"maxLength":80};
 const schema34 = {"type":"string","minLength":1,"maxLength":2000};
@@ -856,7 +856,7 @@ return errors === 0;
 }
 validate25.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema41 = {"type":"object","additionalProperties":false,"required":["id","type","required","question","guidance","validation"],"properties":{"id":{"$ref":"#/$defs/identifier"},"type":{"enum":["string","date","enum","string-list","boolean","integer","decimal"]},"required":{"type":"boolean"},"question":{"$ref":"#/$defs/humanText"},"guidance":{"$ref":"#/$defs/fieldGuidance"},"validation":{"$ref":"#/$defs/fieldValidation"}},"allOf":[{"if":{"properties":{"type":{"const":"string"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/stringValidation"}}}},{"if":{"properties":{"type":{"const":"date"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/dateValidation"}}}},{"if":{"properties":{"type":{"const":"enum"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/enumValidation"}}}},{"if":{"properties":{"type":{"const":"string-list"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/stringListValidation"}}}},{"if":{"properties":{"type":{"const":"boolean"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/booleanValidation"}}}},{"if":{"properties":{"type":{"const":"integer"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/integerValidation"}}}},{"if":{"properties":{"type":{"const":"decimal"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/decimalValidation"}}}}]};
+const schema41 = {"type":"object","additionalProperties":false,"required":["id","type","required","question","guidance","validation"],"properties":{"id":{"$ref":"#/$defs/identifier"},"type":{"enum":["string","date","enum","string-list","boolean","integer","decimal"]},"required":{"type":"boolean"},"question":{"$ref":"#/$defs/humanText"},"help":{"$ref":"#/$defs/humanText"},"guidance":{"$ref":"#/$defs/fieldGuidance"},"validation":{"$ref":"#/$defs/fieldValidation"}},"allOf":[{"if":{"properties":{"type":{"const":"string"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/stringValidation"}}}},{"if":{"properties":{"type":{"const":"date"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/dateValidation"}}}},{"if":{"properties":{"type":{"const":"enum"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/enumValidation"}}}},{"if":{"properties":{"type":{"const":"string-list"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/stringListValidation"}}}},{"if":{"properties":{"type":{"const":"boolean"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/booleanValidation"}}}},{"if":{"properties":{"type":{"const":"integer"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/integerValidation"}}}},{"if":{"properties":{"type":{"const":"decimal"}},"required":["type"]},"then":{"properties":{"validation":{"$ref":"#/$defs/decimalValidation"}}}}]};
 const schema42 = {"type":"object","additionalProperties":false,"required":["kind","trim","minLength","maxLength"],"properties":{"kind":{"const":"string"},"trim":{"type":"boolean"},"minLength":{"type":"integer","minimum":0,"maximum":100000},"maxLength":{"type":"integer","minimum":1,"maximum":100000}}};
 const schema43 = {"type":"object","additionalProperties":false,"required":["kind","locale","inputFormats","outputFormat"],"properties":{"kind":{"const":"date"},"locale":{"const":"it-IT"},"inputFormats":{"type":"array","minItems":1,"maxItems":3,"uniqueItems":true,"items":{"enum":["iso-date","it-day-month-year","it-relative-date"]}},"outputFormat":{"const":"iso-date"}}};
 const schema44 = {"type":"object","additionalProperties":false,"required":["kind","options","caseSensitive"],"properties":{"kind":{"const":"enum"},"options":{"type":"array","minItems":1,"maxItems":100,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":160}},"caseSensitive":{"type":"boolean"}}};
@@ -1160,8 +1160,8 @@ return errors === 0;
 }
 validate28.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema53 = {"type":"object","additionalProperties":false,"required":["purpose","explanation","validExamples","invalidExamples","semanticCriteria","clarificationTopics"],"properties":{"purpose":{"$ref":"#/$defs/humanText"},"explanation":{"$ref":"#/$defs/humanText"},"validExamples":{"$ref":"#/$defs/guidanceList"},"invalidExamples":{"$ref":"#/$defs/guidanceList"},"semanticCriteria":{"$ref":"#/$defs/guidanceList"},"clarificationTopics":{"$ref":"#/$defs/guidanceList"}}};
-const schema56 = {"type":"array","minItems":1,"maxItems":10,"uniqueItems":true,"items":{"$ref":"#/$defs/humanText"}};
+const schema54 = {"type":"object","additionalProperties":false,"required":["purpose","explanation","validExamples","invalidExamples","semanticCriteria","clarificationTopics"],"properties":{"purpose":{"$ref":"#/$defs/humanText"},"explanation":{"$ref":"#/$defs/humanText"},"validExamples":{"$ref":"#/$defs/guidanceList"},"invalidExamples":{"$ref":"#/$defs/guidanceList"},"semanticCriteria":{"$ref":"#/$defs/guidanceList"},"clarificationTopics":{"$ref":"#/$defs/guidanceList"}}};
+const schema57 = {"type":"array","minItems":1,"maxItems":10,"uniqueItems":true,"items":{"$ref":"#/$defs/humanText"}};
 
 function validate31(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -1460,7 +1460,7 @@ return errors === 0;
 }
 validate30.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema58 = {"oneOf":[{"$ref":"#/$defs/stringValidation"},{"$ref":"#/$defs/dateValidation"},{"$ref":"#/$defs/enumValidation"},{"$ref":"#/$defs/stringListValidation"},{"$ref":"#/$defs/booleanValidation"},{"$ref":"#/$defs/integerValidation"},{"$ref":"#/$defs/decimalValidation"}]};
+const schema59 = {"oneOf":[{"$ref":"#/$defs/stringValidation"},{"$ref":"#/$defs/dateValidation"},{"$ref":"#/$defs/enumValidation"},{"$ref":"#/$defs/stringListValidation"},{"$ref":"#/$defs/booleanValidation"},{"$ref":"#/$defs/integerValidation"},{"$ref":"#/$defs/decimalValidation"}]};
 
 function validate37(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -4452,7 +4452,7 @@ vErrors.push(err124);
 errors++;
 }
 for(const key6 in data){
-if(!((((((key6 === "id") || (key6 === "type")) || (key6 === "required")) || (key6 === "question")) || (key6 === "guidance")) || (key6 === "validation"))){
+if(!(((((((key6 === "id") || (key6 === "type")) || (key6 === "required")) || (key6 === "question")) || (key6 === "help")) || (key6 === "guidance")) || (key6 === "validation"))){
 const err125 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err125];
@@ -4568,6 +4568,41 @@ vErrors.push(err134);
 errors++;
 }
 }
+if(data.help !== undefined){
+let data47 = data.help;
+if(typeof data47 === "string"){
+if(func1(data47) > 2000){
+const err135 = {instancePath:instancePath+"/help",schemaPath:"#/$defs/humanText/maxLength",keyword:"maxLength",params:{limit: 2000},message:"must NOT have more than 2000 characters"};
+if(vErrors === null){
+vErrors = [err135];
+}
+else {
+vErrors.push(err135);
+}
+errors++;
+}
+if(func1(data47) < 1){
+const err136 = {instancePath:instancePath+"/help",schemaPath:"#/$defs/humanText/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err136];
+}
+else {
+vErrors.push(err136);
+}
+errors++;
+}
+}
+else {
+const err137 = {instancePath:instancePath+"/help",schemaPath:"#/$defs/humanText/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err137];
+}
+else {
+vErrors.push(err137);
+}
+errors++;
+}
+}
 if(data.guidance !== undefined){
 if(!(validate30(data.guidance, {instancePath:instancePath+"/guidance",parentData:data,parentDataProperty:"guidance",rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate30.errors : vErrors.concat(validate30.errors);
@@ -4582,12 +4617,12 @@ errors = vErrors.length;
 }
 }
 else {
-const err135 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err138 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err135];
+vErrors = [err138];
 }
 else {
-vErrors.push(err135);
+vErrors.push(err138);
 }
 errors++;
 }
@@ -4596,10 +4631,10 @@ return errors === 0;
 }
 validate27.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema65 = {"oneOf":[{"$ref":"#/$defs/conditionalRule"},{"$ref":"#/$defs/dateOrderRule"},{"$ref":"#/$defs/fieldSetRule"}]};
-const schema66 = {"type":"object","additionalProperties":false,"required":["kind","target","condition"],"properties":{"kind":{"enum":["required-if","visible-if"]},"target":{"$ref":"#/$defs/identifier"},"condition":{"$ref":"#/$defs/condition"}}};
-const schema68 = {"oneOf":[{"$ref":"#/$defs/comparisonCondition"},{"$ref":"#/$defs/presenceCondition"}]};
-const schema69 = {"type":"object","additionalProperties":false,"required":["field","operator","value"],"properties":{"field":{"$ref":"#/$defs/identifier"},"operator":{"enum":["equals","not-equals","includes"]},"value":{"anyOf":[{"type":"string","maxLength":2000},{"type":"number"},{"type":"boolean"},{"type":"null"}]}}};
+const schema66 = {"oneOf":[{"$ref":"#/$defs/conditionalRule"},{"$ref":"#/$defs/dateOrderRule"},{"$ref":"#/$defs/fieldSetRule"}]};
+const schema67 = {"type":"object","additionalProperties":false,"required":["kind","target","condition"],"properties":{"kind":{"enum":["required-if","visible-if"]},"target":{"$ref":"#/$defs/identifier"},"condition":{"$ref":"#/$defs/condition"}}};
+const schema69 = {"oneOf":[{"$ref":"#/$defs/comparisonCondition"},{"$ref":"#/$defs/presenceCondition"}]};
+const schema70 = {"type":"object","additionalProperties":false,"required":["field","operator","value"],"properties":{"field":{"$ref":"#/$defs/identifier"},"operator":{"enum":["equals","not-equals","includes"]},"value":{"anyOf":[{"type":"string","maxLength":2000},{"type":"number"},{"type":"boolean"},{"type":"null"}]}}};
 
 function validate44(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -4702,7 +4737,7 @@ errors++;
 if(data.operator !== undefined){
 let data1 = data.operator;
 if(!(((data1 === "equals") || (data1 === "not-equals")) || (data1 === "includes"))){
-const err8 = {instancePath:instancePath+"/operator",schemaPath:"#/properties/operator/enum",keyword:"enum",params:{allowedValues: schema69.properties.operator.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/operator",schemaPath:"#/properties/operator/enum",keyword:"enum",params:{allowedValues: schema70.properties.operator.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -4818,7 +4853,7 @@ return errors === 0;
 }
 validate44.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema71 = {"type":"object","additionalProperties":false,"required":["field","operator"],"properties":{"field":{"$ref":"#/$defs/identifier"},"operator":{"enum":["is-empty","is-not-empty"]}}};
+const schema72 = {"type":"object","additionalProperties":false,"required":["field","operator"],"properties":{"field":{"$ref":"#/$defs/identifier"},"operator":{"enum":["is-empty","is-not-empty"]}}};
 
 function validate46(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -4911,7 +4946,7 @@ errors++;
 if(data.operator !== undefined){
 let data1 = data.operator;
 if(!((data1 === "is-empty") || (data1 === "is-not-empty"))){
-const err7 = {instancePath:instancePath+"/operator",schemaPath:"#/properties/operator/enum",keyword:"enum",params:{allowedValues: schema71.properties.operator.enum},message:"must be equal to one of the allowed values"};
+const err7 = {instancePath:instancePath+"/operator",schemaPath:"#/properties/operator/enum",keyword:"enum",params:{allowedValues: schema72.properties.operator.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -5065,7 +5100,7 @@ errors++;
 if(data.kind !== undefined){
 let data0 = data.kind;
 if(!((data0 === "required-if") || (data0 === "visible-if"))){
-const err4 = {instancePath:instancePath+"/kind",schemaPath:"#/properties/kind/enum",keyword:"enum",params:{allowedValues: schema66.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err4 = {instancePath:instancePath+"/kind",schemaPath:"#/properties/kind/enum",keyword:"enum",params:{allowedValues: schema67.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -5142,7 +5177,7 @@ return errors === 0;
 }
 validate42.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema73 = {"type":"object","additionalProperties":false,"required":["kind","earlierField","laterField"],"properties":{"kind":{"const":"date-order"},"earlierField":{"$ref":"#/$defs/identifier"},"laterField":{"$ref":"#/$defs/identifier"}}};
+const schema74 = {"type":"object","additionalProperties":false,"required":["kind","earlierField","laterField"],"properties":{"kind":{"const":"date-order"},"earlierField":{"$ref":"#/$defs/identifier"},"laterField":{"$ref":"#/$defs/identifier"}}};
 
 function validate50(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -5315,7 +5350,7 @@ return errors === 0;
 }
 validate50.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema76 = {"type":"object","additionalProperties":false,"required":["kind","fields"],"properties":{"kind":{"enum":["mutually-exclusive","at-least-one"]},"fields":{"type":"array","minItems":2,"maxItems":10,"uniqueItems":true,"items":{"$ref":"#/$defs/identifier"}}}};
+const schema77 = {"type":"object","additionalProperties":false,"required":["kind","fields"],"properties":{"kind":{"enum":["mutually-exclusive","at-least-one"]},"fields":{"type":"array","minItems":2,"maxItems":10,"uniqueItems":true,"items":{"$ref":"#/$defs/identifier"}}}};
 
 function validate52(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -5363,7 +5398,7 @@ errors++;
 if(data.kind !== undefined){
 let data0 = data.kind;
 if(!((data0 === "mutually-exclusive") || (data0 === "at-least-one"))){
-const err3 = {instancePath:instancePath+"/kind",schemaPath:"#/properties/kind/enum",keyword:"enum",params:{allowedValues: schema76.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err3 = {instancePath:instancePath+"/kind",schemaPath:"#/properties/kind/enum",keyword:"enum",params:{allowedValues: schema77.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -5580,10 +5615,10 @@ return errors === 0;
 }
 validate41.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
-const schema79 = {"type":"object","additionalProperties":false,"required":["format","blocks"],"properties":{"format":{"const":"markdown"},"blocks":{"type":"array","minItems":1,"maxItems":100,"items":{"$ref":"#/$defs/outputBlock"}}}};
-const schema80 = {"oneOf":[{"$ref":"#/$defs/basicOutputBlock"},{"$ref":"#/$defs/conditionalSectionBlock"}]};
-const schema81 = {"oneOf":[{"$ref":"#/$defs/headingBlock"},{"$ref":"#/$defs/paragraphBlock"},{"$ref":"#/$defs/labelValueBlock"},{"$ref":"#/$defs/tableBlock"},{"$ref":"#/$defs/listBlock"}]};
-const schema82 = {"type":"object","additionalProperties":false,"required":["type","level"],"properties":{"type":{"const":"heading"},"level":{"type":"integer","minimum":1,"maximum":6},"field":{"$ref":"#/$defs/identifier"},"text":{"type":"string","minLength":1,"maxLength":160}},"oneOf":[{"required":["field"],"properties":{"field":true,"text":false}},{"required":["text"],"properties":{"field":false,"text":true}}]};
+const schema80 = {"type":"object","additionalProperties":false,"required":["format","blocks"],"properties":{"format":{"const":"markdown"},"blocks":{"type":"array","minItems":1,"maxItems":100,"items":{"$ref":"#/$defs/outputBlock"}}}};
+const schema81 = {"oneOf":[{"$ref":"#/$defs/basicOutputBlock"},{"$ref":"#/$defs/conditionalSectionBlock"}]};
+const schema82 = {"oneOf":[{"$ref":"#/$defs/headingBlock"},{"$ref":"#/$defs/paragraphBlock"},{"$ref":"#/$defs/labelValueBlock"},{"$ref":"#/$defs/tableBlock"},{"$ref":"#/$defs/listBlock"}]};
+const schema83 = {"type":"object","additionalProperties":false,"required":["type","level"],"properties":{"type":{"const":"heading"},"level":{"type":"integer","minimum":1,"maximum":6},"field":{"$ref":"#/$defs/identifier"},"text":{"type":"string","minLength":1,"maxLength":160}},"oneOf":[{"required":["field"],"properties":{"field":true,"text":false}},{"required":["text"],"properties":{"field":false,"text":true}}]};
 
 function validate58(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -5865,7 +5900,7 @@ return errors === 0;
 }
 validate58.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema84 = {"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"const":"paragraph"},"field":{"$ref":"#/$defs/identifier"},"text":{"$ref":"#/$defs/humanText"}},"oneOf":[{"required":["field"],"properties":{"field":true,"text":false}},{"required":["text"],"properties":{"field":false,"text":true}}]};
+const schema85 = {"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"const":"paragraph"},"field":{"$ref":"#/$defs/identifier"},"text":{"$ref":"#/$defs/humanText"}},"oneOf":[{"required":["field"],"properties":{"field":true,"text":false}},{"required":["text"],"properties":{"field":false,"text":true}}]};
 
 function validate60(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -6102,7 +6137,7 @@ return errors === 0;
 }
 validate60.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema87 = {"type":"object","additionalProperties":false,"required":["type","label","field"],"properties":{"type":{"const":"label-value"},"label":{"type":"string","minLength":1,"maxLength":160},"field":{"$ref":"#/$defs/identifier"}}};
+const schema88 = {"type":"object","additionalProperties":false,"required":["type","label","field"],"properties":{"type":{"const":"label-value"},"label":{"type":"string","minLength":1,"maxLength":160},"field":{"$ref":"#/$defs/identifier"}}};
 
 function validate62(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -6265,8 +6300,8 @@ return errors === 0;
 }
 validate62.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema89 = {"type":"object","additionalProperties":false,"required":["type","columns"],"properties":{"type":{"const":"table"},"columns":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/tableColumn"}}}};
-const schema90 = {"type":"object","additionalProperties":false,"required":["header","field"],"properties":{"header":{"type":"string","minLength":1,"maxLength":160},"field":{"$ref":"#/$defs/identifier"}}};
+const schema90 = {"type":"object","additionalProperties":false,"required":["type","columns"],"properties":{"type":{"const":"table"},"columns":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/tableColumn"}}}};
+const schema91 = {"type":"object","additionalProperties":false,"required":["header","field"],"properties":{"header":{"type":"string","minLength":1,"maxLength":160},"field":{"$ref":"#/$defs/identifier"}}};
 
 function validate65(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -6521,7 +6556,7 @@ return errors === 0;
 }
 validate64.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema92 = {"type":"object","additionalProperties":false,"required":["type","style","field"],"properties":{"type":{"const":"list"},"style":{"enum":["ordered","unordered"]},"field":{"$ref":"#/$defs/identifier"}}};
+const schema93 = {"type":"object","additionalProperties":false,"required":["type","style","field"],"properties":{"type":{"const":"list"},"style":{"enum":["ordered","unordered"]},"field":{"$ref":"#/$defs/identifier"}}};
 
 function validate68(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -6591,7 +6626,7 @@ errors++;
 if(data.style !== undefined){
 let data1 = data.style;
 if(!((data1 === "ordered") || (data1 === "unordered"))){
-const err5 = {instancePath:instancePath+"/style",schemaPath:"#/properties/style/enum",keyword:"enum",params:{allowedValues: schema92.properties.style.enum},message:"must be equal to one of the allowed values"};
+const err5 = {instancePath:instancePath+"/style",schemaPath:"#/properties/style/enum",keyword:"enum",params:{allowedValues: schema93.properties.style.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -6790,7 +6825,7 @@ return errors === 0;
 }
 validate57.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
-const schema94 = {"type":"object","additionalProperties":false,"required":["type","title","condition","blocks"],"properties":{"type":{"const":"conditional-section"},"title":{"type":"string","minLength":1,"maxLength":160},"condition":{"$ref":"#/$defs/condition"},"blocks":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/basicOutputBlock"}}}};
+const schema95 = {"type":"object","additionalProperties":false,"required":["type","title","condition","blocks"],"properties":{"type":{"const":"conditional-section"},"title":{"type":"string","minLength":1,"maxLength":160},"condition":{"$ref":"#/$defs/condition"},"blocks":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/basicOutputBlock"}}}};
 
 function validate71(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;

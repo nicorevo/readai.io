@@ -21,6 +21,7 @@ fields:
     type: string
     required: true
     question: Qual è il titolo dell'evento?
+    help: Inserisci un titolo breve e riconoscibile, ad esempio Incontro mensile.
     guidance:
       purpose: Identificare l'evento nel documento finale.
       explanation: Inserisci un titolo breve e riconoscibile.
@@ -33,6 +34,7 @@ fields:
     type: date
     required: true
     question: Qual è la data dell'evento?
+    help: Inserisci la data nel formato AAAA-MM-GG, ad esempio 2026-08-06.
     guidance:
       purpose: Indicare il giorno in cui si svolge l'evento.
       explanation: Inserisci una data completa in formato ISO anno-mese-giorno.
@@ -49,6 +51,7 @@ fields:
     type: string
     required: true
     question: Dove si svolge l'evento?
+    help: Inserisci una sede o un luogo riconoscibile, ad esempio Sala verde.
     guidance:
       purpose: Indicare il luogo dell'evento.
       explanation: Inserisci una sede o un luogo riconoscibile.
@@ -61,6 +64,7 @@ fields:
     type: string
     required: false
     question: Vuoi aggiungere una descrizione?
+    help: Inserisci una breve descrizione pertinente oppure lascia vuoto.
     guidance:
       purpose: Aggiungere informazioni facoltative sull'evento.
       explanation: Inserisci una breve descrizione pertinente oppure salta il campo.
@@ -73,6 +77,7 @@ fields:
     type: string-list
     required: false
     question: Chi partecipa all'evento?
+    help: Aggiungi ogni partecipante come elemento separato oppure salta il campo.
     guidance:
       purpose: Elencare i partecipanti facoltativi mantenendo ordine e duplicati.
       explanation: Inserisci ogni partecipante come elemento separato oppure salta il campo.

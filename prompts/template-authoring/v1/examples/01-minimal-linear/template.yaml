@@ -21,6 +21,7 @@ fields:
     type: string
     required: true
     question: Qual è il titolo dell'incontro?
+    help: Inserisci il nome ufficiale o descrittivo dell'incontro.
     guidance:
       purpose: Identificare chiaramente l'incontro nel documento finale.
       explanation: Inserisci il nome ufficiale o descrittivo dell'incontro.
@@ -42,6 +43,7 @@ fields:
     type: date
     required: true
     question: In quale data si svolge l'incontro?
+    help: Inserisci una data italiana, ISO oppure relativa come oggi o domani.
     guidance:
       purpose: Indicare il giorno di calendario dell'incontro.
       explanation: Inserisci una data italiana, ISO oppure relativa come oggi o domani.
@@ -66,6 +68,7 @@ fields:
     type: string
     required: true
     question: Dove si svolge l'incontro?
+    help: Inserisci il nome della sede e, se disponibile, la località.
     guidance:
       purpose: Rendere riconoscibile il luogo dell'incontro.
       explanation: Inserisci il nome della sede e, se disponibile, la località.

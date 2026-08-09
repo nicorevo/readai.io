@@ -9,7 +9,7 @@ Questo pacchetto permette a un analista funzionale e a uno sviluppatore di trasf
 
 ## Autorità
 
-1. `schemas/template-v1.schema.json` è l'autorità strutturale.
+1. `schemas/template-v1.schema.json` è l'autorità strutturale; ogni campo deve contenere anche un messaggio `help` per formato ed esempio.
 2. `normative-instructions.md` definisce il comportamento obbligatorio del modello.
 3. `vocabulary-reference.md` riassume i soli vocabolari chiusi ammessi.
 4. I wrapper provider descrivono soltanto come fornire gli artefatti.

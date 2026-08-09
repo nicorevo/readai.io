@@ -962,7 +962,7 @@ function validate25(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate25.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-const schema41 = { "type": "object", "additionalProperties": false, "required": ["id", "type", "required", "question", "guidance", "validation"], "properties": { "id": { "$ref": "#/$defs/identifier" }, "type": { "enum": ["string", "date", "enum", "string-list", "boolean", "integer", "decimal"] }, "required": { "type": "boolean" }, "question": { "$ref": "#/$defs/humanText" }, "guidance": { "$ref": "#/$defs/fieldGuidance" }, "validation": { "$ref": "#/$defs/fieldValidation" } }, "allOf": [{ "if": { "properties": { "type": { "const": "string" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/stringValidation" } } } }, { "if": { "properties": { "type": { "const": "date" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/dateValidation" } } } }, { "if": { "properties": { "type": { "const": "enum" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/enumValidation" } } } }, { "if": { "properties": { "type": { "const": "string-list" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/stringListValidation" } } } }, { "if": { "properties": { "type": { "const": "boolean" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/booleanValidation" } } } }, { "if": { "properties": { "type": { "const": "integer" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/integerValidation" } } } }, { "if": { "properties": { "type": { "const": "decimal" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/decimalValidation" } } } }] };
+const schema41 = { "type": "object", "additionalProperties": false, "required": ["id", "type", "required", "question", "guidance", "validation"], "properties": { "id": { "$ref": "#/$defs/identifier" }, "type": { "enum": ["string", "date", "enum", "string-list", "boolean", "integer", "decimal"] }, "required": { "type": "boolean" }, "question": { "$ref": "#/$defs/humanText" }, "help": { "$ref": "#/$defs/humanText" }, "guidance": { "$ref": "#/$defs/fieldGuidance" }, "validation": { "$ref": "#/$defs/fieldValidation" } }, "allOf": [{ "if": { "properties": { "type": { "const": "string" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/stringValidation" } } } }, { "if": { "properties": { "type": { "const": "date" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/dateValidation" } } } }, { "if": { "properties": { "type": { "const": "enum" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/enumValidation" } } } }, { "if": { "properties": { "type": { "const": "string-list" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/stringListValidation" } } } }, { "if": { "properties": { "type": { "const": "boolean" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/booleanValidation" } } } }, { "if": { "properties": { "type": { "const": "integer" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/integerValidation" } } } }, { "if": { "properties": { "type": { "const": "decimal" } }, "required": ["type"] }, "then": { "properties": { "validation": { "$ref": "#/$defs/decimalValidation" } } } }] };
 const schema43 = { "type": "object", "additionalProperties": false, "required": ["kind", "locale", "inputFormats", "outputFormat"], "properties": { "kind": { "const": "date" }, "locale": { "const": "it-IT" }, "inputFormats": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "enum": ["iso-date", "it-day-month-year", "it-relative-date"] } }, "outputFormat": { "const": "iso-date" } } };
 const schema50 = { "type": "object", "additionalProperties": false, "required": ["kind", "locale", "inputFormat", "minimum", "maximum", "decimalPlaces"], "properties": { "kind": { "const": "decimal" }, "locale": { "const": "it-IT" }, "inputFormat": { "enum": ["plain-decimal", "it-decimal"] }, "minimum": { "type": "number", "minimum": -1e12, "maximum": 1e12 }, "maximum": { "type": "number", "minimum": -1e12, "maximum": 1e12 }, "decimalPlaces": { "type": "integer", "minimum": 0, "maximum": 6 } } };
 function validate28(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
@@ -4205,7 +4205,7 @@ function validate27(data, { instancePath = "", parentData, parentDataProperty, r
       errors++;
     }
     for (const key6 in data) {
-      if (!(key6 === "id" || key6 === "type" || key6 === "required" || key6 === "question" || key6 === "guidance" || key6 === "validation")) {
+      if (!(key6 === "id" || key6 === "type" || key6 === "required" || key6 === "question" || key6 === "help" || key6 === "guidance" || key6 === "validation")) {
         const err125 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key6 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err125];
@@ -4309,6 +4309,37 @@ function validate27(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
+    if (data.help !== void 0) {
+      let data47 = data.help;
+      if (typeof data47 === "string") {
+        if (unicodeLength(data47) > 2e3) {
+          const err135 = { instancePath: instancePath + "/help", schemaPath: "#/$defs/humanText/maxLength", keyword: "maxLength", params: { limit: 2e3 }, message: "must NOT have more than 2000 characters" };
+          if (vErrors === null) {
+            vErrors = [err135];
+          } else {
+            vErrors.push(err135);
+          }
+          errors++;
+        }
+        if (unicodeLength(data47) < 1) {
+          const err136 = { instancePath: instancePath + "/help", schemaPath: "#/$defs/humanText/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+          if (vErrors === null) {
+            vErrors = [err136];
+          } else {
+            vErrors.push(err136);
+          }
+          errors++;
+        }
+      } else {
+        const err137 = { instancePath: instancePath + "/help", schemaPath: "#/$defs/humanText/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err137];
+        } else {
+          vErrors.push(err137);
+        }
+        errors++;
+      }
+    }
     if (data.guidance !== void 0) {
       if (!validate30(data.guidance, { instancePath: instancePath + "/guidance", parentData: data, parentDataProperty: "guidance", rootData, dynamicAnchors })) {
         vErrors = vErrors === null ? validate30.errors : vErrors.concat(validate30.errors);
@@ -4322,11 +4353,11 @@ function validate27(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
   } else {
-    const err135 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err138 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err135];
+      vErrors = [err138];
     } else {
-      vErrors.push(err135);
+      vErrors.push(err138);
     }
     errors++;
   }
@@ -4334,8 +4365,8 @@ function validate27(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate27.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-const schema66 = { "type": "object", "additionalProperties": false, "required": ["kind", "target", "condition"], "properties": { "kind": { "enum": ["required-if", "visible-if"] }, "target": { "$ref": "#/$defs/identifier" }, "condition": { "$ref": "#/$defs/condition" } } };
-const schema69 = { "type": "object", "additionalProperties": false, "required": ["field", "operator", "value"], "properties": { "field": { "$ref": "#/$defs/identifier" }, "operator": { "enum": ["equals", "not-equals", "includes"] }, "value": { "anyOf": [{ "type": "string", "maxLength": 2e3 }, { "type": "number" }, { "type": "boolean" }, { "type": "null" }] } } };
+const schema67 = { "type": "object", "additionalProperties": false, "required": ["kind", "target", "condition"], "properties": { "kind": { "enum": ["required-if", "visible-if"] }, "target": { "$ref": "#/$defs/identifier" }, "condition": { "$ref": "#/$defs/condition" } } };
+const schema70 = { "type": "object", "additionalProperties": false, "required": ["field", "operator", "value"], "properties": { "field": { "$ref": "#/$defs/identifier" }, "operator": { "enum": ["equals", "not-equals", "includes"] }, "value": { "anyOf": [{ "type": "string", "maxLength": 2e3 }, { "type": "number" }, { "type": "boolean" }, { "type": "null" }] } } };
 function validate44(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -4428,7 +4459,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
     if (data.operator !== void 0) {
       let data1 = data.operator;
       if (!(data1 === "equals" || data1 === "not-equals" || data1 === "includes")) {
-        const err8 = { instancePath: instancePath + "/operator", schemaPath: "#/properties/operator/enum", keyword: "enum", params: { allowedValues: schema69.properties.operator.enum }, message: "must be equal to one of the allowed values" };
+        const err8 = { instancePath: instancePath + "/operator", schemaPath: "#/properties/operator/enum", keyword: "enum", params: { allowedValues: schema70.properties.operator.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err8];
         } else {
@@ -4531,7 +4562,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate44.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-const schema71 = { "type": "object", "additionalProperties": false, "required": ["field", "operator"], "properties": { "field": { "$ref": "#/$defs/identifier" }, "operator": { "enum": ["is-empty", "is-not-empty"] } } };
+const schema72 = { "type": "object", "additionalProperties": false, "required": ["field", "operator"], "properties": { "field": { "$ref": "#/$defs/identifier" }, "operator": { "enum": ["is-empty", "is-not-empty"] } } };
 function validate46(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -4615,7 +4646,7 @@ function validate46(data, { instancePath = "", parentData, parentDataProperty, r
     if (data.operator !== void 0) {
       let data1 = data.operator;
       if (!(data1 === "is-empty" || data1 === "is-not-empty")) {
-        const err7 = { instancePath: instancePath + "/operator", schemaPath: "#/properties/operator/enum", keyword: "enum", params: { allowedValues: schema71.properties.operator.enum }, message: "must be equal to one of the allowed values" };
+        const err7 = { instancePath: instancePath + "/operator", schemaPath: "#/properties/operator/enum", keyword: "enum", params: { allowedValues: schema72.properties.operator.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err7];
         } else {
@@ -4754,7 +4785,7 @@ function validate42(data, { instancePath = "", parentData, parentDataProperty, r
     if (data.kind !== void 0) {
       let data0 = data.kind;
       if (!(data0 === "required-if" || data0 === "visible-if")) {
-        const err4 = { instancePath: instancePath + "/kind", schemaPath: "#/properties/kind/enum", keyword: "enum", params: { allowedValues: schema66.properties.kind.enum }, message: "must be equal to one of the allowed values" };
+        const err4 = { instancePath: instancePath + "/kind", schemaPath: "#/properties/kind/enum", keyword: "enum", params: { allowedValues: schema67.properties.kind.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err4];
         } else {
@@ -4975,7 +5006,7 @@ function validate50(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate50.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-const schema76 = { "type": "object", "additionalProperties": false, "required": ["kind", "fields"], "properties": { "kind": { "enum": ["mutually-exclusive", "at-least-one"] }, "fields": { "type": "array", "minItems": 2, "maxItems": 10, "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } } } };
+const schema77 = { "type": "object", "additionalProperties": false, "required": ["kind", "fields"], "properties": { "kind": { "enum": ["mutually-exclusive", "at-least-one"] }, "fields": { "type": "array", "minItems": 2, "maxItems": 10, "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } } } };
 function validate52(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -5019,7 +5050,7 @@ function validate52(data, { instancePath = "", parentData, parentDataProperty, r
     if (data.kind !== void 0) {
       let data0 = data.kind;
       if (!(data0 === "mutually-exclusive" || data0 === "at-least-one")) {
-        const err3 = { instancePath: instancePath + "/kind", schemaPath: "#/properties/kind/enum", keyword: "enum", params: { allowedValues: schema76.properties.kind.enum }, message: "must be equal to one of the allowed values" };
+        const err3 = { instancePath: instancePath + "/kind", schemaPath: "#/properties/kind/enum", keyword: "enum", params: { allowedValues: schema77.properties.kind.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err3];
         } else {
@@ -6050,7 +6081,7 @@ function validate64(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate64.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-const schema92 = { "type": "object", "additionalProperties": false, "required": ["type", "style", "field"], "properties": { "type": { "const": "list" }, "style": { "enum": ["ordered", "unordered"] }, "field": { "$ref": "#/$defs/identifier" } } };
+const schema93 = { "type": "object", "additionalProperties": false, "required": ["type", "style", "field"], "properties": { "type": { "const": "list" }, "style": { "enum": ["ordered", "unordered"] }, "field": { "$ref": "#/$defs/identifier" } } };
 function validate68(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -6114,7 +6145,7 @@ function validate68(data, { instancePath = "", parentData, parentDataProperty, r
     if (data.style !== void 0) {
       let data1 = data.style;
       if (!(data1 === "ordered" || data1 === "unordered")) {
-        const err5 = { instancePath: instancePath + "/style", schemaPath: "#/properties/style/enum", keyword: "enum", params: { allowedValues: schema92.properties.style.enum }, message: "must be equal to one of the allowed values" };
+        const err5 = { instancePath: instancePath + "/style", schemaPath: "#/properties/style/enum", keyword: "enum", params: { allowedValues: schema93.properties.style.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err5];
         } else {

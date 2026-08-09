@@ -29,7 +29,7 @@ A field type and its validation `kind` must match. Cross-property minimum values
 
 ## Guidance
 
-Every field has `purpose`, `explanation`, `validExamples`, `invalidExamples`, `semanticCriteria`, and `clarificationTopics`. Lists are bounded and non-empty. Each list item is one YAML scalar string. Objects, mappings, and nested lists are invalid. Structured content must be represented as concise text within that scalar. Guidance is advisory context for the current field; deterministic validation remains authoritative.
+Every field has a user-facing `help` message plus `purpose`, `explanation`, `validExamples`, `invalidExamples`, `semanticCriteria`, and `clarificationTopics`. Lists are bounded and non-empty. Each list item is one YAML scalar string. Objects, mappings, and nested lists are invalid. Structured content must be represented as concise text within that scalar. Guidance is advisory context for the current field; deterministic validation remains authoritative.
 
 ## Cross-field rules
 

@@ -117,6 +117,24 @@ describe("ReaderShell UI", () => {
     expect(shell.contains(element)).toBe(true);
   });
 
+  it("starts the summary after guided document confirmation", async () => {
+    let callbacks!: Parameters<NonNullable<Parameters<typeof createReaderShell>[0]["createInterviewModal"]>>[0];
+    const summarize = vi.fn().mockResolvedValue({ ok: true as const, summary: "Riassunto guidato" });
+    const createInterviewModal = vi.fn((value) => {
+      callbacks = value;
+      return { element: document.createElement("dialog"), open: vi.fn() };
+    });
+    const shell = createReaderShell({ createInterviewModal, llmService: { summarize } });
+    shell.querySelector<HTMLButtonElement>("button[title='Compilazione guidata']")!.click();
+    await vi.waitFor(() => expect(callbacks).toBeDefined());
+    callbacks.onComplete({ markdown: "# Documento guidato\n" });
+    await vi.waitFor(() => expect(summarize).toHaveBeenCalledWith(
+      "# Documento guidato\n",
+      expect.any(Function),
+      expect.any(AbortSignal),
+    ));
+  });
+
   it("recovers after guided modal factory failure without exposing its cause", async () => {
     const createInterviewModal = vi.fn()
       .mockRejectedValueOnce(new Error("secret native failure"))
@@ -131,7 +149,7 @@ describe("ReaderShell UI", () => {
     await vi.waitFor(() => expect(createInterviewModal).toHaveBeenCalledTimes(2));
   });
 
-  it("lazily creates the production guided modal without loading the model", async () => {
+  it("lazily creates the production guided modal without loading the model or checking WebGPU", async () => {
     const shell = createReaderShell();
     const guided = shell.querySelector<HTMLButtonElement>("button[title='Compilazione guidata']")!;
 
@@ -139,7 +157,7 @@ describe("ReaderShell UI", () => {
     await vi.waitFor(() => expect(shell.querySelector("dialog")).toBeTruthy());
 
     expect(shell.querySelector("dialog")?.textContent).toContain("Compilazione guidata");
-    expect(shell.querySelector("dialog")?.textContent).toContain("WebGPU");
+    expect(shell.querySelector("dialog")?.textContent).toContain("Compilazione locale");
   });
 
   it("treats preview as a reversible transaction and commits only on completion", async () => {

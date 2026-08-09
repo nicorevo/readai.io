@@ -9,14 +9,14 @@ import type { ModelLoadProgress } from "../llm/webLlmService";
 import { getTemplateDefinition, listTemplateDefinitions } from "../lib/templates";
 import type { TemplateDefinitionRegistry } from "../lib/templateRegistry";
 import { viewValidatedTemplate } from "../lib/template-runtime/validatedTemplateModel";
-import { renderDeclarativeField } from "./interviewModalView";
+import { renderDeclarativeField, renderDeclarativeListField } from "./interviewModalView";
 
 type SemanticAdapter = SemanticAssessmentPort & {
   load(onProgress: (progress: ModelLoadProgress) => void, signal?: AbortSignal): Promise<{ ok: true } | { ok: false; reason: string }>;
 };
 export type TemplateInterviewModalOptions = Readonly<{
-  adapter: SemanticAdapter;
-  checkCapability(): Promise<boolean>;
+  adapter?: SemanticAdapter;
+  checkCapability?(): Promise<boolean>;
   onPreview?(markdown: string): void;
   onComplete(value: { templateId: string; templateVersion: number; markdown: string }): void;
   onCancel(previousMarkdown: string): void;
@@ -35,7 +35,8 @@ export function createTemplateInterviewModal(options: TemplateInterviewModalOpti
   dialog.append(title, status, body);
   dialog.addEventListener("cancel", (event) => { event.preventDefault(); cancel(); });
   let state: TemplateInterviewState = createTemplateInterview("", templateRegistry.get);
-  let selected = ""; let active = false; let session = 0; let controller: AbortController | undefined; let capability = "Verifica WebGPU…";
+  let selected = ""; let active = false; let session = 0; let controller: AbortController | undefined; let capability = options.adapter ? "Verifica WebGPU…" : "Compilazione locale";
+  const deterministic = !options.adapter;
   const dispatch = (event: Parameters<typeof reduceTemplateInterview>[1]) => {
     const result = reduceTemplateInterview(state, event); if (result.ok) state = result.state; return result;
   };
@@ -46,7 +47,7 @@ export function createTemplateInterviewModal(options: TemplateInterviewModalOpti
       const select = document.createElement("select"); const placeholder = document.createElement("option"); placeholder.value = ""; placeholder.textContent = "Seleziona un template"; select.append(placeholder);
       for (const definition of templateRegistry.list()) { const model = viewValidatedTemplate(definition); const option = document.createElement("option"); option.value = model.template.id; option.textContent = model.template.title; select.append(option); }
       select.value = selected; select.addEventListener("change", () => { selected = select.value; });
-      body.append(select, button("Continua", () => { const definition = templateRegistry.get(selected); const model = definition && viewValidatedTemplate(definition); if (definition && model && dispatch({ type: "SELECT_TEMPLATE", templateId: selected, templateVersion: model.template.version, sessionId: `session-${session}`, referenceDate: new Date().toISOString().slice(0, 10) }).ok) render(); }, "continue"), button("Annulla", cancel, "cancel")); status.textContent = capability; return;
+      body.append(select, button("Continua", () => { const definition = templateRegistry.get(selected); const model = definition && viewValidatedTemplate(definition); if (definition && model && dispatch({ type: "SELECT_TEMPLATE", templateId: selected, templateVersion: model.template.version, sessionId: `session-${session}`, referenceDate: new Date().toISOString().slice(0, 10) }).ok) { if (deterministic) { dispatch({ type: "CONSENT" }); dispatch({ type: "MODEL_READY" }); } render(); } }, "continue"), button("Annulla", cancel, "cancel")); status.textContent = capability; return;
     }
     if (state.phase === "consent") { body.append(document.createTextNode("Il modello viene eseguito localmente."), button("Acconsento", () => { dispatch({ type: "CONSENT" }); render(); void load(); }, "consent"), button("Annulla", cancel, "cancel")); status.textContent = "Consenso richiesto"; return; }
     if (state.phase === "loading") { status.textContent = `Caricamento modello (${state.progress}%)`; body.append(button("Annulla", cancel, "cancel")); return; }
@@ -54,7 +55,8 @@ export function createTemplateInterviewModal(options: TemplateInterviewModalOpti
       const asking = state;
       const definition = templateRegistry.get(asking.context.templateId); const field = definition && viewValidatedTemplate(definition).fields.find(({ id }) => id === asking.currentFieldId);
       if (!field) return;
-      body.append(renderDeclarativeField({ field, canSkip: asking.canSkip, technicalIssues: asking.technicalIssues, semanticExplanation: asking.semanticExplanation, semanticClarification: asking.semanticClarification, overrideEligible: asking.overrideEligible, onSubmit: submit, onSkip: () => settle({ type: "SKIP" }), onOverride: () => settle({ type: "OVERRIDE" }) }));
+      const fieldView = field.type === "string-list" ? renderDeclarativeListField : renderDeclarativeField;
+      body.append(fieldView({ field, canSkip: asking.canSkip, technicalIssues: asking.technicalIssues, semanticExplanation: asking.semanticExplanation, semanticClarification: asking.semanticClarification, overrideEligible: asking.overrideEligible, onSubmit: submit, onSkip: () => settle({ type: "SKIP" }), onOverride: () => settle({ type: "OVERRIDE" }) }));
       if (asking.technicalFailure) body.append(button("Riprova", () => settle({ type: "RETRY" }), "retry"));
       if (asking.context.history.length > 0) body.append(button("Indietro", () => settle({ type: "BACK" }), "back"));
       body.append(button("Annulla", cancel, "cancel")); status.textContent = asking.technicalFailure ? "Operazione non riuscita" : "Rispondi alla domanda"; return;
@@ -63,20 +65,22 @@ export function createTemplateInterviewModal(options: TemplateInterviewModalOpti
     if (state.phase === "completed") { active = false; close(); options.onComplete(state); return; }
     if (state.phase === "cancelled") { active = false; close(); options.onCancel(state.previousMarkdown); }
   }
-  function settle(event: Parameters<typeof reduceTemplateInterview>[1]) { if (dispatch(event).ok) { render(); if (state.phase === "assessing") void assess(state); } }
+  function settle(event: Parameters<typeof reduceTemplateInterview>[1]) { if (dispatch(event).ok) { render(); if (deterministic && state.phase === "assessing") { const assessing = state; if (dispatch({ type: "ASSESSMENT_RESULT", correlation: assessing.correlation, assessment: { classification: "accepted", explanation: "Risposta valida." } }).ok) render(); } else if (state.phase === "assessing") void assess(state); } }
   function submit(candidate: unknown) { settle({ type: "SUBMIT_CANDIDATE", candidate }); }
   async function load() {
+    if (!options.adapter) return;
     const current = session; const result = await options.adapter.load(({ progress, text }) => { if (active && current === session && state.phase === "loading") { dispatch({ type: "LOAD_PROGRESS", progress: Math.round(progress * 100) }); status.textContent = text; } }, controller?.signal);
     if (!active || current !== session || state.phase !== "loading") return; if (result.ok) { dispatch({ type: "MODEL_READY" }); render(); } else { status.textContent = "Impossibile caricare il modello."; }
   }
   async function assess(assessing: Extract<TemplateInterviewState, { phase: "assessing" }>) {
+    if (!options.adapter) return;
     const current = session; const result = await options.adapter.assess(assessing.assessmentRequest, controller?.signal);
     if (!active || current !== session || state !== assessing) return;
     if (result.ok) settle({ type: "ASSESSMENT_RESULT", correlation: assessing.correlation, assessment: result.assessment });
     else settle({ type: "ASSESSMENT_FAILURE", correlation: assessing.correlation, reason: result.reason });
   }
   function close() { if (typeof dialog.close === "function" && dialog.open) dialog.close(); else dialog.removeAttribute("open"); }
-  function open(previousMarkdown: string) { active = true; session += 1; capability = "Verifica WebGPU…"; controller = new AbortController(); state = createTemplateInterview(previousMarkdown, templateRegistry.get); if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", ""); void options.checkCapability().then((supported) => { if (active) { capability = supported ? "WebGPU disponibile" : "WebGPU non disponibile"; render(); } }); render(); }
+  function open(previousMarkdown: string) { active = true; session += 1; capability = deterministic ? "Compilazione locale" : "Verifica WebGPU…"; controller = new AbortController(); state = createTemplateInterview(previousMarkdown, templateRegistry.get); if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", ""); if (options.checkCapability) void options.checkCapability().then((supported) => { if (active) { capability = supported ? "WebGPU disponibile" : "WebGPU non disponibile"; render(); } }); render(); }
   function cancel() { if (!active) return; controller?.abort(); settle({ type: "CANCEL" }); }
   return Object.freeze({ element: dialog, open, cancel, render });
 }

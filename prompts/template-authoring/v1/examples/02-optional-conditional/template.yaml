@@ -21,6 +21,7 @@ fields:
     type: string
     required: true
     question: Qual è il nome del seminario?
+    help: Inserisci il nome completo del seminario.
     guidance:
       purpose: Identificare il seminario nella pubblicazione.
       explanation: Inserisci il nome completo del seminario.
@@ -41,6 +42,7 @@ fields:
     type: enum
     required: true
     question: Il seminario è in presenza oppure online?
+    help: Seleziona una delle due modalità previste.
     guidance:
       purpose: Determinare quali informazioni logistiche devono essere richieste.
       explanation: Seleziona una delle due modalità previste.
@@ -63,6 +65,7 @@ fields:
     type: string
     required: false
     question: In quale sede si svolge il seminario?
+    help: Inserisci il nome della sede e la località necessaria a riconoscerla.
     guidance:
       purpose: Comunicare la sede del seminario in presenza.
       explanation: Inserisci il nome della sede e la località necessaria a riconoscerla.
@@ -83,6 +86,7 @@ fields:
     type: string
     required: false
     question: Quali istruzioni servono per collegarsi al seminario online?
+    help: Inserisci istruzioni sintetiche e già autorizzate alla pubblicazione.
     guidance:
       purpose: Permettere ai partecipanti di accedere al seminario online.
       explanation: Inserisci istruzioni sintetiche e già autorizzate alla pubblicazione.
@@ -103,6 +107,7 @@ fields:
     type: string
     required: false
     question: Vuoi aggiungere note organizzative?
+    help: Inserisci una breve nota oppure usa l'azione esplicita per saltare il campo.
     guidance:
       purpose: Raccogliere informazioni organizzative utili ma non obbligatorie.
       explanation: Inserisci una breve nota oppure usa l'azione esplicita per saltare il campo.

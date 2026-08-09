@@ -7,6 +7,22 @@ import { loadTemplateYaml } from "../../src/lib/template-runtime/templateLoader"
 import { createTemplateDefinitionRegistry } from "../../src/lib/templateRegistry";
 
 describe("semantic template interview modal", () => {
+  it("starts the deterministic questionnaire without WebGPU or an LLM adapter", async () => {
+    const modal = createTemplateInterviewModal({
+      onComplete: vi.fn(), onCancel: vi.fn(),
+    });
+    document.body.append(modal.element);
+    modal.open("");
+    await vi.waitFor(() => expect(modal.element.querySelector("select")).toBeTruthy());
+    const select = modal.element.querySelector("select")!;
+    select.value = "event-record";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    modal.element.querySelector<HTMLButtonElement>("[data-action='continue']")!.click();
+    await vi.waitFor(() => expect(modal.element.textContent).toContain("Qual è il titolo dell'evento?"));
+    expect(modal.element.textContent).not.toContain("WebGPU");
+    expect(modal.element.textContent).not.toContain("Acconsento");
+  });
+
   it("runs a registered non-event template through the same UI path", async () => {
     const loaded = loadTemplateYaml(genericSource);
     expect(loaded.ok).toBe(true);

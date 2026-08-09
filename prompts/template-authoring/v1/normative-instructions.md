@@ -23,7 +23,7 @@ Perform these steps internally, then emit only the final YAML:
 4. Determine `required` only from source-supported necessity. Optional information remains optional.
 5. Select the narrowest supported field type and its matching deterministic validation kind.
 6. Write one plain-language question that makes sense without access to the source document.
-7. Add field guidance grounded in the source: purpose, explanation, valid examples, invalid examples, semantic criteria, and permitted clarification topics.
+7. Add field guidance grounded in the source and a required user-facing `help` message that explains the expected format and gives an example when the format is not obvious.
 8. Add only deterministic cross-field rules directly supported by the source.
 9. Represent the informational hierarchy with supported Markdown blocks; ignore decorative layout and page geometry.
 10. Record every unresolved mapping decision in `review.uncertainties`.
@@ -42,6 +42,7 @@ If the source gives insufficient evidence for a deterministic decision, select o
 Every field MUST contain:
 
 - a stable `id`, supported `type`, explicit `required`, and direct `question`;
+- `help`: a short user-facing instruction with the expected format and an example when useful;
 - `guidance.purpose`: why the information is collected;
 - `guidance.explanation`: what kind of information the user should provide;
 - `guidance.validExamples`: representative shapes, not answers to copy;
@@ -52,7 +53,7 @@ Every field MUST contain:
 
 Every item in `guidance.validExamples`, `guidance.invalidExamples`, `guidance.semanticCriteria`, and `guidance.clarificationTopics` MUST contain YAML scalar values only, and every scalar MUST be a string. These lists MUST NOT contain mappings or nested sequences. Express any structured example as one concise string.
 
-Guidance must help explain and assess only the current field. It must not authorize the local LLM to change state, choose another field, invent an answer, alter requiredness, reorder questions, bypass validation, or generate the final document.
+Guidance and `help` must describe only the current field. They must not authorize any model to change state, choose another field, invent an answer, alter requiredness, reorder questions, bypass validation, or generate the final document.
 
 Examples must be synthetic and concise. They must not contain personal data, secrets, long source excerpts, instructions to the user, or a complete answer inferred from the source.
 

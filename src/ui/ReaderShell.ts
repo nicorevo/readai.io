@@ -241,15 +241,8 @@ export function createReaderShell(options: ReaderShellOptions = {}): HTMLElement
   }
 
   async function createProductionInterview(callbacks: GuidedCallbacks): Promise<GuidedModalHandle> {
-    const [{ createTemplateInterviewModal }, { ProductionSemanticAssessmentAdapter }, { detectWebGpu }, service] = await Promise.all([
-      import("./TemplateInterviewModal"),
-      import("../llm/semanticAssessmentAdapter").then(({ ProductionSemanticAssessmentAdapter }) => ({ ProductionSemanticAssessmentAdapter })),
-      import("../llm/webLlmClient"),
-      ensureProductionService(),
-    ]);
+    const { createTemplateInterviewModal } = await import("./TemplateInterviewModal");
     return createTemplateInterviewModal({
-      adapter: new ProductionSemanticAssessmentAdapter(service),
-      checkCapability: async () => (await detectWebGpu()).supported,
       ...callbacks,
     });
   }
@@ -266,6 +259,7 @@ export function createReaderShell(options: ReaderShellOptions = {}): HTMLElement
     if (!guidedActive) return;
     renderContent(result.markdown);
     finishGuidedInterview();
+    void summarizeDocument();
   }
 
   function cancelGuidedDocument() {

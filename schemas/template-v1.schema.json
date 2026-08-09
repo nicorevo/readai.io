@@ -471,6 +471,7 @@
         "type": { "enum": ["string", "date", "enum", "string-list", "boolean", "integer", "decimal"] },
         "required": { "type": "boolean" },
         "question": { "$ref": "#/$defs/humanText" },
+        "help": { "$ref": "#/$defs/humanText" },
         "guidance": { "$ref": "#/$defs/fieldGuidance" },
         "validation": { "$ref": "#/$defs/fieldValidation" }
       },

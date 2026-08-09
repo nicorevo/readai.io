@@ -26,7 +26,7 @@ export function renderDeclarativeField(model: DeclarativeFieldViewModel): HTMLEl
   question.textContent = model.field.question;
   const help = document.createElement("p");
   help.className = "declarative-field-help";
-  help.textContent = model.field.guidance.explanation;
+  help.textContent = model.field.help ?? model.field.guidance.explanation;
   section.append(question, help);
   if (model.technicalIssues?.length) {
     const technical = document.createElement("p");
@@ -93,19 +93,24 @@ export function renderDeclarativeListField(model: DeclarativeFieldViewModel): HT
   const section = document.createElement("section");
   section.className = "declarative-field declarative-list-field";
   const question = document.createElement("h3"); question.textContent = model.field.question;
-  const help = document.createElement("p"); help.textContent = model.field.guidance.explanation;
+  const help = document.createElement("p"); help.textContent = model.field.help ?? model.field.guidance.explanation;
   const form = document.createElement("form");
   const rows = document.createElement("div"); rows.className = "declarative-list-rows";
   const initial = Array.isArray(model.candidate) ? [...model.candidate] : [""];
   const addRow = (value: string) => {
     const row = document.createElement("div"); row.className = "declarative-list-row";
     const input = document.createElement("input"); input.type = "text"; input.value = value; input.name = "item";
+    input.setAttribute("aria-label", `Elemento ${rows.children.length + 1}`);
     const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Rimuovi";
-    remove.addEventListener("click", () => row.remove()); row.append(input, remove); rows.append(row);
+    remove.setAttribute("aria-label", `Rimuovi elemento ${rows.children.length + 1}`);
+    remove.addEventListener("click", () => { row.remove(); [...rows.querySelectorAll<HTMLInputElement>("input[name='item']")].forEach((item, index) => item.setAttribute("aria-label", `Elemento ${index + 1}`)); updateAddAvailability(); }); row.append(input, remove); rows.append(row);
   };
   initial.forEach(addRow);
   const add = document.createElement("button"); add.type = "button"; add.textContent = "Aggiungi";
-  add.addEventListener("click", () => addRow(""));
+  const maxItems = model.field.validation.maxItems ?? Number.MAX_SAFE_INTEGER;
+  const updateAddAvailability = () => { add.disabled = rows.children.length >= maxItems; };
+  add.addEventListener("click", () => { addRow(""); updateAddAvailability(); });
+  updateAddAvailability();
   const submit = document.createElement("button"); submit.type = "submit"; submit.textContent = "Continua";
   form.append(rows, add, submit);
   form.addEventListener("submit", (event) => {

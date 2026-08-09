@@ -35,6 +35,14 @@ describe("declarative interview field view", () => {
     expect(onSubmit).toHaveBeenCalledWith("  nuovo valore  ");
   });
 
+  it("prefers the field-level help message when the YAML provides one", () => {
+    const section = renderDeclarativeField({
+      field: base({ help: "Formato: +39 333 1234567" }),
+      canSkip: false, onSubmit: vi.fn(), onSkip: vi.fn(),
+    });
+    expect(section.querySelector(".declarative-field-help")?.textContent).toBe("Formato: +39 333 1234567");
+  });
+
   it("uses validated enum and boolean options and preserves false", () => {
     const enumSubmit = vi.fn();
     const enumSection = renderDeclarativeField({
@@ -76,6 +84,20 @@ describe("declarative interview field view", () => {
     rows[2].value = "  New  ";
     section.querySelector("form")!.dispatchEvent(new SubmitEvent("submit", { bubbles: true }));
     expect(onSubmit).toHaveBeenCalledWith(["  Ada Lovelace  ", "Grace", "  New  "]);
+  });
+
+  it("labels multiple list rows and disables add at the configured maximum", () => {
+    const section = renderDeclarativeListField({
+      field: base({
+        id: "attendees",
+        type: "string-list",
+        required: false,
+        validation: { kind: "string-list", minItems: 0, maxItems: 2, trimItems: true },
+      }),
+      candidate: ["Ada", "Grace"], canSkip: false, onSubmit: vi.fn(), onSkip: vi.fn(),
+    });
+    expect(section.querySelectorAll("input[aria-label^='Elemento']")).toHaveLength(2);
+    expect([...section.querySelectorAll("button")].find(({ textContent }) => textContent === "Aggiungi")?.disabled).toBe(true);
   });
 
   it.each([

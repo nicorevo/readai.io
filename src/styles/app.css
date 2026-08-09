@@ -214,8 +214,17 @@ button {
 
 .declarative-field {
   display: grid;
-  gap: 12px;
+  gap: 14px;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface-muted);
   min-width: 0;
+}
+
+.declarative-field h3 {
+  font-size: 1.2rem;
+  line-height: 1.35;
 }
 
 .declarative-field h3,
@@ -564,9 +573,9 @@ button {
 /* ai-generated: Codex | human-reviewed: yes | date: 2026-07-23 */
 .interview-modal {
   box-sizing: border-box;
-  width: min(42rem, calc(100% - 2rem));
+  width: min(48rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
-  padding: 1.5rem;
+  padding: 1.75rem;
   border: 1px solid var(--border);
   border-radius: 1rem;
   background: var(--surface);
@@ -578,7 +587,7 @@ button {
 
 .interview-modal::backdrop { background: rgba(15, 23, 42, 0.58); }
 .interview-modal h2 { margin: 0 0 0.5rem; }
-.interview-modal-body { display: grid; gap: 0.75rem; margin-block: 1.25rem; }
+.interview-modal-body { display: grid; gap: 1rem; margin-block: 1.5rem; }
 .interview-modal-body form { display: grid; gap: 0.75rem; }
 .interview-modal-body input,
 .interview-modal-body select { min-height: 44px; padding: 0.65rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--surface); color: var(--text); }
@@ -593,6 +602,7 @@ button {
 
 @media (max-width: 420px) {
   .interview-modal { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); padding: 1rem; }
+  .declarative-field { padding: 1rem; }
   .interview-modal-actions { flex-direction: column-reverse; }
   .interview-modal-actions button { width: 100%; }
 }

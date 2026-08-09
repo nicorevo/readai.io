@@ -21,6 +21,7 @@ fields:
     type: string
     required: true
     question: Qual è il nome del progetto?
+    help: Inserisci il nome completo usato per presentare il progetto.
     guidance:
       purpose: Identificare in modo univoco la proposta progettuale.
       explanation: Inserisci il nome completo usato per presentare il progetto.
@@ -41,6 +42,7 @@ fields:
     type: date
     required: true
     question: Qual è la data di avvio prevista?
+    help: Inserisci il giorno previsto per l'avvio.
     guidance:
       purpose: Definire l'inizio del calendario progettuale.
       explanation: Inserisci il giorno previsto per l'avvio.
@@ -63,6 +65,7 @@ fields:
     type: date
     required: true
     question: Qual è la data di conclusione prevista?
+    help: Inserisci il giorno previsto per la conclusione.
     guidance:
       purpose: Definire la fine del calendario progettuale.
       explanation: Inserisci il giorno previsto per la conclusione.
@@ -85,6 +88,7 @@ fields:
     type: string
     required: false
     question: Qual è l'indirizzo email di contatto?
+    help: Inserisci l'indirizzo email scelto come unico recapito.
     guidance:
       purpose: Fornire uno dei recapiti ammessi per la proposta.
       explanation: Inserisci l'indirizzo email scelto come unico recapito.
@@ -105,6 +109,7 @@ fields:
     type: string
     required: false
     question: Qual è il numero di telefono di contatto?
+    help: Inserisci il numero scelto come unico recapito, ad esempio +39 333 1234567.
     guidance:
       purpose: Fornire uno dei recapiti ammessi per la proposta.
       explanation: Inserisci il numero scelto come unico recapito.
@@ -125,6 +130,7 @@ fields:
     type: string-list
     required: false
     question: Quali sono le principali tappe del progetto?
+    help: Inserisci una tappa per elemento oppure salta esplicitamente il campo.
     guidance:
       purpose: Riassumere le tappe significative del progetto.
       explanation: Inserisci una tappa per elemento oppure salta esplicitamente il campo.
@@ -148,6 +154,7 @@ fields:
     type: decimal
     required: false
     question: Qual è il budget previsto per il progetto?
+    help: Inserisci un importo decimale in formato italiano se disponibile; il campo è facoltativo.
     guidance:
       purpose: Riportare la stima economica disponibile per la proposta.
       explanation: Inserisci un importo decimale in formato italiano se disponibile; il campo è facoltativo.
